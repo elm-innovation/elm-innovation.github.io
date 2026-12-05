@@ -82,8 +82,8 @@ bdi{unicode-bidi:isolate}
 .main .sub{margin-top:4px;color:var(--ink-2);font-size:15px;line-height:1.65}
 .truth{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.7;color:var(--ink-2);margin-top:20px;max-width:36em}
 .truth .ico{margin-top:4px;color:var(--ink-2)}
-.admin-link{align-self:center;margin-top:auto;padding:12px 16px;min-height:44px;display:inline-flex;align-items:center;font-size:14px;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
-.admin-link:hover{color:var(--ink)}
+.join .topbar .brand{margin-inline-end:auto}
+.admin-btn{min-height:44px;padding:0 16px;font-size:15px;gap:8px}
 .navy .truth{color:var(--on-2)}.navy .truth .ico{color:var(--on-2)}
 
 /* الدخول */
@@ -225,7 +225,8 @@ body[data-state=open] .main{padding-bottom:calc(var(--tray) + 40px + var(--safe-
   .join .art{max-width:420px;margin:0 0 28px}
   .join-form{border-radius:0;justify-content:center;padding:56px 64px}
   .join-form>*{max-width:440px;width:100%}
-  .join-form>.admin-link{margin-top:40px;width:auto}
+  .join{position:relative}
+  .join .admin-btn{position:absolute;top:24px;left:32px;border-color:var(--line-2);color:var(--ink);background:var(--paper)}
 }
 
 /* ═════════ شاشة القاعة ═════════ */
@@ -1222,7 +1223,7 @@ function vJoin() {
   const err = ui.get('joinErr', '');
   const msg = err ? C.join[err === 'empty' ? 'errEmpty' : 'errDomain'] : '';
   return '<section class="join" data-k="join">' +
-    '<div class="side navy">' + topbar() +
+    '<div class="side navy">' + topbar('<a class="btn ghost admin-btn" href="#admin">' + E(C.join.adminLink) + '</a>') +
       '<figure class="art">' + sheet({ slots: 5, filled: 4, card: true, label: C.join.art }) + '</figure>' +
       '<h1 tabindex="-1">' + E(C.join.title) + '</h1><p class="lead">' + E(C.join.lead) + '</p></div>' +
     '<form class="join-form light" data-form="join" novalidate>' +
@@ -1231,7 +1232,6 @@ function vJoin() {
       '<p class="msg" id="em-msg" role="status">' + (msg ? I.info + '<span>' + E(msg) + '</span>' : '') + '</p>' +
       '<button class="btn go full" data-primary type="submit">' + E(C.join.button) + '</button>' +
       truth(C.join.truth) +
-      '<a class="admin-link" href="#admin">' + E(C.join.adminLink) + '</a>' +
     '</form></section>';
 }
 function readList(list, openIds, numbered) {
