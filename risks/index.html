@@ -82,6 +82,8 @@ bdi{unicode-bidi:isolate}
 .main .sub{margin-top:4px;color:var(--ink-2);font-size:15px;line-height:1.65}
 .truth{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.7;color:var(--ink-2);margin-top:20px;max-width:36em}
 .truth .ico{margin-top:4px;color:var(--ink-2)}
+.admin-link{align-self:center;margin-top:auto;padding:12px 16px;min-height:44px;display:inline-flex;align-items:center;font-size:14px;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
+.admin-link:hover{color:var(--ink)}
 .navy .truth{color:var(--on-2)}.navy .truth .ico{color:var(--on-2)}
 
 /* الدخول */
@@ -223,6 +225,7 @@ body[data-state=open] .main{padding-bottom:calc(var(--tray) + 40px + var(--safe-
   .join .art{max-width:420px;margin:0 0 28px}
   .join-form{border-radius:0;justify-content:center;padding:56px 64px}
   .join-form>*{max-width:440px;width:100%}
+  .join-form>.admin-link{margin-top:40px;width:auto}
 }
 
 /* ═════════ شاشة القاعة ═════════ */
@@ -445,7 +448,8 @@ html.is-screen{font-size:min(.8333vw,1.4815vh);background:var(--navy);scroll-pad
       errEmpty: 'اكتب بريدك في علم.',
       errDomain: 'استخدم بريدك في علم، مثل name@elm.sa',
       truth: 'لا يرى زملاؤك اختياراتك.', // اعتمده نادر 5 ديسمبر
-      art: 'خمس نقاط، وإحداها على خطر'
+      art: 'خمس نقاط، وإحداها على خطر',
+      adminLink: 'دخول المنظّم' // طلب نادر 5 ديسمبر: زر للأدمن في صفحة الدخول
     },
 
     /* ── قبل الجولة ── */
@@ -1227,6 +1231,7 @@ function vJoin() {
       '<p class="msg" id="em-msg" role="status">' + (msg ? I.info + '<span>' + E(msg) + '</span>' : '') + '</p>' +
       '<button class="btn go full" data-primary type="submit">' + E(C.join.button) + '</button>' +
       truth(C.join.truth) +
+      '<a class="admin-link" href="#admin">' + E(C.join.adminLink) + '</a>' +
     '</form></section>';
 }
 function readList(list, openIds, numbered) {
