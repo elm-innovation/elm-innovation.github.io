@@ -244,27 +244,40 @@ html.is-screen{font-size:min(.8333vw,1.4815vh);background:var(--navy);scroll-pad
 .mini-qr .qr{width:8.5rem;height:8.5rem;padding:.6rem;background:#fff;border-radius:.8rem;flex:none}
 .qr svg{width:100%;height:100%}
 .wallwrap{position:relative;flex:1;min-height:0}
-.wall{background:var(--paper);color:var(--ink);border-radius:1.4rem;height:100%;display:flex;flex-direction:column;justify-content:flex-start;padding:.75rem 2rem;overflow:hidden}
-.w{display:grid;grid-template-columns:3.5rem minmax(0,1fr) 36rem 5rem;gap:1.5rem;align-items:center;flex:1 1 0;max-height:5.6rem;min-height:0;border-top:1px solid var(--line)}
+/* أعمدة الجدار متغيرات، حتى تتفق السطور والغطاء والخط الفاصل في المقاسين */
+.scr{--rkw:3.5rem;--sw:36rem;--vw:5rem;--gp:1.5rem;--wp:2rem}
+.wall{background:var(--paper);color:var(--ink);border-radius:1.4rem;height:100%;display:flex;flex-direction:column;justify-content:flex-start;padding:.75rem var(--wp);overflow:hidden}
+/* السطر لا يكون أقصر من سطر نصه أبدًا: الحد الأدنى للسطر هو محتواه (min-height:auto) مع حشوة،
+   وكل الأعمدة بارتفاع سطر محسوب (كان رقم الأصوات يرث line-height 1.7 فيصير المسار أطول من السطر ويخرج العنوان منه).
+   سطور «خارج الطاولة» هي التي تتنازل عن المساحة أولًا (data-fit يضغطها إن لزم). */
+.w{display:grid;grid-template-columns:var(--rkw) minmax(0,1fr) var(--sw) var(--vw);gap:var(--gp);align-items:center;flex:1 1 0;padding-block:var(--pb,.1rem);max-height:5.6rem;border-top:1px solid var(--line);position:relative}
 .w:first-child{border-top:0}
-.w .rk{font-size:1.6rem;color:var(--ink-3);text-align:center}
-.w .t{font-size:1.625rem;line-height:1.45;font-weight:500;text-wrap:balance}
-.w .s{display:flex;align-items:center;gap:.28rem;flex-wrap:nowrap;overflow:hidden}
+.w>*{line-height:1.3;min-width:0}
+.w .rk{font-size:1.6rem;line-height:1;color:var(--ink-3);text-align:center}
+.w .t{position:relative;z-index:1;font-size:1.625rem;line-height:1.35;font-weight:500;text-wrap:balance}
+.w .s{display:flex;align-items:center;gap:.28rem;flex-wrap:nowrap;overflow:hidden;line-height:1}
 .w .s .dot{--d:var(--sd,1.1rem);box-shadow:inset 0 -.12rem 0 rgba(5,29,73,.16)}
 .w .s .dot:nth-child(5n){margin-inline-end:calc(var(--sd,1.1rem) * .55)}
-.w .v{font-size:2.4rem;font-weight:700;text-align:left}
-.w.out .t{font-size:1.45rem;color:var(--ink-2);font-weight:400}
+.w .v{font-size:2.4rem;line-height:1;font-weight:700;text-align:left}
+.w.won,.w.tied,.w.fixed{--pb:.15rem}
+.w.out{--pb:.05rem}
+.w.out .t{font-size:1.5rem;line-height:1.3;color:var(--ink-2);font-weight:400}
 .w.out .v{color:var(--ink-2);font-weight:500;font-size:2rem}
-.w.tied{background:#FFF3E9;margin-inline:-2rem;padding-inline:2rem;border-top-color:transparent}
+.w.tied{background:#FFF3E9;margin-inline:calc(var(--wp) * -1);padding-inline:var(--wp);border-top-color:transparent}
 .w.fixed .t{color:var(--ink-2)}
 .w.fixed .rk .dot{--d:1.4rem}
+/* ضغط تدريجي إن لم تتسع السطور (يقيسه after) */
+.wall[data-fit] .w.out .t{font-size:1.375rem}.wall[data-fit] .w.out .v{font-size:1.6rem}
+.wall[data-fit="2"] .w .t,.wall[data-fit="3"] .w .t{font-size:1.5rem;line-height:1.3}.wall[data-fit="2"] .w .v{font-size:1.9rem}
+.wall[data-fit="3"] .w{--pb:0rem}.wall[data-fit="3"] .w .t,.wall[data-fit="3"] .w.out .t{font-size:1.3rem;line-height:1.25}.wall[data-fit="3"] .w .v{font-size:1.6rem}
 .wcut{flex:none;height:2.6rem;position:relative;display:flex;align-items:center;justify-content:space-between;gap:1rem}
 .wcut::before{content:'';position:absolute;inset-inline:0;top:50%;border-top:.2rem dashed var(--navy)}
-.wcut span{position:relative;background:var(--navy);color:var(--on);font-size:1.3rem;line-height:2.3rem;padding:0 1rem;border-radius:2rem;font-weight:500}
-.wcut span:last-child{margin-inline-end:7rem}
-.wcut span.z{background:#FFF3E9;color:var(--ink);border:.15rem dashed var(--navy)}
+.wcut span{position:relative;z-index:1;background:var(--navy);color:var(--on);font-size:1.3rem;line-height:2.3rem;padding:0 1rem;border-radius:2rem;font-weight:500}
+.wcut span:last-child{margin-inline-end:calc(var(--vw) + var(--gp) + .5rem)}
+/* «تعادل» فوق عمود العناوين، لا فوق عمود الترتيب */
+.wcut span.z{background:#FFF3E9;color:var(--ink);border:.15rem dashed var(--navy);margin-inline-start:calc(var(--rkw) + var(--gp) - 1rem)}
 .wzone{flex:none;font-size:1.3rem;font-weight:500;color:var(--ink);padding:.5rem 0 .2rem;display:flex;gap:.6rem;align-items:center}
-.cover{position:absolute;top:0;bottom:0;inset-inline-end:0;width:calc(36rem + 5rem + 1.5rem + 3.5rem);background:var(--navy-2);border:1px solid var(--line-n);border-radius:0 1.4rem 1.4rem 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4rem;text-align:center;padding:2rem}
+.cover{position:absolute;top:0;bottom:0;inset-inline-end:0;width:calc(var(--sw) + var(--vw) + var(--gp) + var(--wp) + 1.5rem);background:var(--navy-2);border:1px solid var(--line-n);border-radius:0 1.4rem 1.4rem 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4rem;text-align:center;padding:2rem}
 [dir=rtl] .cover{border-radius:1.4rem 0 0 1.4rem}
 .cover p{font-size:2rem;line-height:1.4;font-weight:500;max-width:22rem}
 .cover .rows5{display:flex;gap:.5rem}
@@ -298,6 +311,53 @@ html.is-screen{font-size:min(.8333vw,1.4815vh);background:var(--navy);scroll-pad
 .scr.fin .table li .dot{--d:1.9rem;margin:0}
 .scr.fin .table li .v{font-size:1.5rem;padding:0}
 .scr.fin .table li small{font-size:1.2rem}
+.scr .seats .tb span,.scr-foot .lbl,.scr-top,.mini-qr{font-size:1.3rem}
+
+/* بروجكتر 1280×720 ولابتوب 1366: الوحدة أكبر قليلًا حتى لا يقل أصغر نص عن 18px،
+   والمساحة تُستعاد من الرأس والحواف لا من سطور الجدار (مراجعة B3–B6) */
+@media (max-width:1600px),(max-height:900px){
+  html.is-screen{font-size:min(.9375vw,1.6667vh)}
+  .scr{--rkw:3rem;--sw:30rem;--vw:4rem;--gp:1rem;--wp:1.5rem;padding:1.5rem 3rem 1.25rem}
+  .scr-head{margin-bottom:1rem;gap:2rem}
+  .scr-head h1{font-size:2.75rem;line-height:1.2}
+  .scr-head .sub{font-size:1.5rem;margin-top:.25rem}
+  .counter{gap:1.25rem}
+  .counter .big{font-size:4.75rem}
+  .counter .of{font-size:1.5rem}
+  .wall{padding-block:.4rem}
+  .w .v{font-size:2rem}.w.out .v{font-size:1.75rem}
+  .wcut{height:2.4rem}
+  .wcut span{font-size:1.5rem;line-height:2.1rem}
+  .scr-foot{margin-top:.9rem}
+  .scr .seats .tb span,.scr-foot .lbl,.scr-top,.mini-qr{font-size:1.5rem}
+  .mini-qr{max-width:24rem}
+  .mini-qr .qr{width:7rem;height:7rem}
+  .scr-top{margin-bottom:1rem}
+  .scr.fin .table li{font-size:1.75rem}
+  .scr.fin .table li .v,.scr.fin .table li small{font-size:1.5rem}
+  .cover p{font-size:1.9rem}
+}
+
+/* طريق المنظّم الداخل إلى لوحته: لا يظهر للقاعة إلا عند تحريك الماوس أو التركيز بلوحة المفاتيح */
+.scr-org{position:fixed;z-index:40;top:calc(12px + var(--rv-bar,0px));left:16px;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;
+  background:var(--navy-2);color:var(--on);border:1px solid rgba(189,201,233,.4);font-size:16px;line-height:1.3;font-weight:500;text-decoration:none;
+  opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity 180ms ease,transform 180ms var(--ease)}
+html.awake .scr-org,.scr-org:focus-visible{opacity:1;transform:none;pointer-events:auto}
+html.is-screen:not(.awake) body{cursor:none}
+@media (hover:hover) and (pointer:fine){ .scr-org:hover{border-color:var(--on-2)} }
+
+/* حالة الاتصال: طبقة ثابتة فوق المحتوى، فلا يتحرك شيء حين تظهر أو تختفي */
+.net{position:fixed;z-index:60;top:calc(10px + env(safe-area-inset-top,0px) + var(--rv-bar,0px));inset-inline:12px;margin:0 auto;max-width:460px;
+  display:flex;gap:10px;align-items:center;padding:10px 16px;min-height:44px;border-radius:12px;background:var(--paper);color:var(--ink);
+  font-size:15px;line-height:1.5;font-weight:500;box-shadow:0 0 0 1px var(--line-2),0 8px 28px rgba(5,29,73,.28)}
+.net:empty{padding:0;min-height:0;box-shadow:none;background:none;pointer-events:none}
+.net .dot{--d:12px}
+.net-in{animation:net-in 200ms var(--ease) both}
+@keyframes net-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+/* شاشة القاعة: مؤشر صغير في وسط التذييل الفارغ (لا يغطي رمز QR)، لا رسالة للقاعة */
+.scr-net{position:fixed;z-index:40;bottom:1.6rem;left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:.6rem;padding:.3rem .9rem;border-radius:2rem;background:var(--navy-2);border:1px solid var(--line-n);color:var(--on-2);font-size:1.5rem;line-height:1.4}
+.scr-net:empty{padding:0;border:0;background:none}
+.scr-net .dot{--d:1rem}
 
 /* ═════════ المنظّم ═════════ */
 .adm{min-height:100dvh;background:var(--bg)}
@@ -343,10 +403,62 @@ html.is-screen{font-size:min(.8333vw,1.4815vh);background:var(--navy);scroll-pad
   .adm-main{padding:28px 40px 56px}
   .now{grid-template-columns:1fr auto auto;gap:32px}
   .cols{grid-template-columns:1fr 1.3fr 1fr}
+  .cols.priv{grid-template-columns:1fr 2.3fr}
+  .privwrap .inner{grid-template-columns:1.3fr 1fr}
 }
+
+/* ═════════ حوار التأكيد (RV.ask) · مصدره الوحيد هنا ═════════
+   الرسالة في سطرها، والفعل الحاسم كحلي ممتلئ، والآمن بإطار؛ التركيز يبدأ على الآمن (base.js) */
+.rv-ask{border:0;padding:24px;margin:auto;width:min(440px,calc(100vw - 32px));max-width:none;border-radius:16px;background:var(--paper);color:var(--ink);
+  font-family:'Elm',system-ui,sans-serif;box-shadow:0 20px 60px rgba(5,29,73,.35)}
+.rv-ask::backdrop{background:rgba(5,29,73,.62)}
+.rv-ask p{display:block;margin:0 0 20px;font-size:17px;line-height:1.6;font-weight:500;text-wrap:pretty}
+.rv-ask>div{display:flex;flex-wrap:wrap;gap:10px}
+.rv-ask button{flex:1 1 140px;display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 20px;border-radius:12px;font:inherit;font-size:17px;font-weight:500;line-height:1.25;cursor:pointer;
+  transition:transform 140ms var(--ease),background-color 160ms ease,border-color 160ms ease}
+.rv-ask button:active{transform:scale(.97)}
+.rv-ask .rv-ok{background:var(--navy);color:var(--on);border:1px solid var(--navy);font-weight:700}
+.rv-ask .rv-no{background:var(--paper);color:var(--ink);border:1px solid var(--line-2)}
+.rv-ask button:focus-visible{outline:2px solid var(--navy);outline-offset:3px}
+.rv-ask[open]{animation:ask-in 180ms var(--ease) both}
+.rv-ask[open]::backdrop{animation:ask-fade 180ms ease both}
+@keyframes ask-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes ask-fade{from{opacity:0}to{opacity:1}}
+@media (hover:hover) and (pointer:fine){ .rv-ask .rv-ok:hover{background:var(--navy-3)} .rv-ask .rv-no:hover{border-color:var(--ink-2)} }
+
+/* رأس المنظّم الموحّد (الرمز، اللوحة): الشعار واسم الورشة في المكان نفسه */
+.adm-head .id .org{font-weight:500;font-size:16px;line-height:1.4}
+.adm-head .id .surf{font-size:14px;color:var(--on-2);border-inline-start:1px solid var(--line-n);padding-inline-start:12px}
+.adm-head .links{flex-wrap:wrap}
+.adm-head .links .btn.text{color:var(--on)}
+.adm-head .btn.ghost{min-height:44px;padding:0 16px;font-size:15px;gap:8px}
+.adm-head .btn.ghost .ico{width:18px;height:18px}
+.pinpg{min-height:100dvh;display:flex;flex-direction:column}
+.pinpg .pin{flex:1;min-height:0}
+.pinpg .adm-head{flex-wrap:nowrap}
+.pinpg .adm-head .id{flex:1;min-width:0}
+.pinpg .adm-head .org{min-width:0;text-wrap:balance}
+.pinpg .adm-head .btn{flex:none}
+.pin form{box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.pin h1{margin:0 0 20px}
+
+/* اللوحة آمنة لو عُرضت بالغلط: الأصوات والعدّ الحي خلف زر */
+.privwrap{display:grid;gap:12px;align-content:start;min-width:0}
+.privwrap .inner{display:grid;gap:20px;min-width:0}
+.privbar{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap}
+.privbar .btn{min-height:44px;padding:0 16px;font-size:15px;gap:8px}
+.privbar span{font-size:14px;color:var(--ink-2);line-height:1.6}
+.panel.hid{border-style:dashed;display:flex;align-items:center;gap:12px;color:var(--ink-2);font-size:15px;line-height:1.6;min-height:120px}
+.chip.ballot{display:inline-flex;gap:6px;max-width:15em;height:auto;min-height:28px;padding:2px 10px;place-items:initial;align-items:center;line-height:1.4}
+.chip.ballot b{font-weight:700;flex:none}
+.chip.ballot span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400}
+
+/* المشارك: بريده وطريق «ليس بريدي» قبل الإرسال */
+.side .who{margin-top:10px}
 
 @media (prefers-reduced-motion:reduce){
   *{transition-duration:0ms!important}
+  .rv-ask[open],.rv-ask[open]::backdrop,.net-in{animation:none}
   .slot .dot,.tray .dots .dot{transition:opacity 120ms ease!important}
 }
 </style>
@@ -497,7 +609,14 @@ html.is-screen{font-size:min(.8333vw,1.4815vh);background:var(--navy);scroll-pad
       errClosed: 'أُغلقت الجولة قبل وصول اختيارك. تظهر النتيجة بعد قليل.',
       errAlready: 'وصل اختيارك من قبل في هذه الجولة.',
       errCount: 'أكمل اختيارك قبل الإرسال.',
-      errNetwork: 'تعذّر الإرسال. تحقق من اتصالك وحاول مرة أخرى.'
+      errNetwork: 'تعذّر الإرسال. تحقق من اتصالك وحاول مرة أخرى.',
+      retry: 'أعد الإرسال' // ux-araby 6 ديسمبر: معتمد
+    },
+
+    /* ── حالة الاتصال (المشارك) ── */
+    net: {
+      offline: 'انقطع الاتصال، ونعيد المحاولة تلقائيًا.', // ux-araby 6 ديسمبر: فعل يبدأ الجملة، وبلا تكرار «الاتصال»
+      offlineKept: 'انقطع الاتصال. اختياراتك محفوظة على جهازك، ونعيد المحاولة تلقائيًا.' // ux-araby 6 ديسمبر: «اختياراتك» نفس كلمة سطر الخصوصية
     },
 
     /* ── بعد الإرسال ── */
@@ -553,7 +672,8 @@ html.is-screen{font-size:min(.8333vw,1.4815vh);background:var(--navy);scroll-pad
       resultsLine: (r) => r.tie ? 'تعادل ' + count(r.tie.count, 'risk') + ' على ' + count(r.tie.seats, 'seat', 'g') + '. جولة الحسم بعد قليل.'
         : (r.kind === 'runoff' ? 'حُسم التعادل.' : 'الخمسة الأولى إلى الطاولة.'),
       finalTitle: 'المخاطر العشرة ذات الأولوية',
-      finalLead: 'تنتقل الآن إلى طاولات العمل.'
+      finalLead: 'تنتقل الآن إلى طاولات العمل.',
+      offline: 'غير متصل' // ux-araby 6 ديسمبر: معتمد
     },
 
     /* ── المنظّم (أمر المذكر) ── */
@@ -594,7 +714,14 @@ html.is-screen{font-size:min(.8333vw,1.4815vh);background:var(--navy);scroll-pad
       liveNote: 'لك وحدك، لا يظهر على الشاشة.',
       history: 'الجولات المغلقة',
       joined: (n) => 'دخل ' + count(n, 'person'),
-      lastTitle: (r) => r.kind === 'runoff' ? 'آخر نتيجة · الحسم' : 'آخر نتيجة · الجولة ' + ORD[r.stage]
+      lastTitle: (r) => r.kind === 'runoff' ? 'آخر نتيجة · الحسم' : 'آخر نتيجة · الجولة ' + ORD[r.stage],
+      home: 'الصفحة الرئيسية', // ux-araby 6 ديسمبر: معتمد
+      newTab: '، تُفتح في تبويب جديد', // ux-araby 6 ديسمبر: معتمد
+      pmUser: 'منظّم الورشة', // ux-araby 6 ديسمبر: معتمد
+      reveal: 'أظهر الأصوات والعدّ', // ux-araby 6 ديسمبر: معتمد
+      conceal: 'أخفِ الأصوات والعدّ', // ux-araby 6 ديسمبر: معتمد
+      hiddenNote: 'مخفية حتى لا تراها القاعة لو عُرضت اللوحة على الشاشة.', // ux-araby 6 ديسمبر: بلا «هذه»، ويسمّي اللوحة
+      offline: 'انقطع الاتصال، فقد لا تكون الأرقام محدّثة. نعيد المحاولة تلقائيًا.' // ux-araby 6 ديسمبر: نفس صياغة المشارك
     }
   };
 })(window);
@@ -698,6 +825,8 @@ html.is-screen{font-size:min(.8333vw,1.4815vh);background:var(--navy);scroll-pad
 
   /* ---------- ذاكرة الواجهة (للتصميم) ---------- */
   let uiState = {}; try { uiState = JSON.parse(S.get(UI) || '{}'); } catch (e) {}
+  // «جارٍ الإرسال» لا تعيش بعد تحديث الصفحة، وإلا علق المشارك (مراجعة 6 ديسمبر)
+  if (uiState.sending) { delete uiState.sending; delete uiState.castErr; }
   const ui = {
     get: (k, d) => (k in uiState ? uiState[k] : d),
     set: (k, v) => { uiState[k] = v; S.set(UI, JSON.stringify(uiState)); paint(); },
@@ -705,7 +834,7 @@ html.is-screen{font-size:min(.8333vw,1.4815vh);background:var(--navy);scroll-pad
   };
   let me = S.get(ME) || L.get(ME) || null;
   let isAdmin = S.get(ADM) === '1';
-  if (REMOTE && !(S.get(NS + 'sess') || L.get(NS + 'sess'))) isAdmin = false;
+  if (REMOTE) isAdmin = !!(S.get(NS + 'sess') || L.get(NS + 'sess')); // تبويب جديد للمنظّم يرث جلسته، والمزامنة تتحقق منها
 
   /* ---------- الخادم (النسخة الحية) ---------- */
   const SESS = NS + 'sess';
@@ -717,16 +846,22 @@ html.is-screen{font-size:min(.8333vw,1.4815vh);background:var(--navy);scroll-pad
       return await r.json();
     } catch (e) { return { ok: false, err: 'network' }; } finally { clearTimeout(tm); }
   }
+  let online = true;
+  function setOnline(v) { if (online === v) return; online = v; g.RV && (g.RV.online = v); paint(true); if (v) emit('online'); }
+  const hooks = {}; function emit(n) { (hooks[n] || []).forEach(f => { try { f(); } catch (e) {} }); }
   let syncing = false;
   async function sync() {
     if (!REMOTE || syncing) return; syncing = true;
     try {
-      const d = await api({ action: 'state', email: me, s: S.get(SESS) || L.get(SESS) });
+      const sent = S.get(SESS) || L.get(SESS);
+      const d = await api({ action: 'state', email: me, s: sent });
       if (d && Array.isArray(d.rounds)) {
         rst = d;
-        if (isAdmin && !d.admin) { isAdmin = false; S.del(SESS); L.del(SESS); S.del(ADM); }
-        g.RV && (g.RV.online = true);
-      } else if (g.RV) g.RV.online = false;
+        // سباق: لو دخل المنظّم أثناء طلب قديم بلا رمز، لا نطرده
+        const nowTok = S.get(SESS) || L.get(SESS);
+        if (isAdmin && !d.admin && sent && sent === nowTok) { isAdmin = false; S.del(SESS); L.del(SESS); S.del(ADM); }
+        setOnline(true);
+      } else setOnline(false);
     } finally { syncing = false; }
     paint();
   }
@@ -859,7 +994,7 @@ html.is-screen{font-size:min(.8333vw,1.4815vh);background:var(--navy);scroll-pad
   let design = null, root = null, lastSig = null, lastVm = null;
   const seen = new Set((S.get(SEEN) || '').split(',').filter(Boolean));
   const route = () => (location.hash === '#screen' ? 'screen' : location.hash === '#admin' ? 'admin' : 'p');
-  function compute() { const st = load(), rt = route(); return rt === 'screen' ? vmS(st) : rt === 'admin' ? vmA(st) : vmP(st); }
+  function compute() { const st = load(), rt = route(); const v = rt === 'screen' ? vmS(st) : rt === 'admin' ? vmA(st) : vmP(st); v.offline = !online; return v; }
   let building = false;
   function paint(force) {
     if (!design || building) return;
@@ -988,7 +1123,8 @@ html.is-screen{font-size:min(.8333vw,1.4815vh);background:var(--navy);scroll-pad
       ['p-runoff', 'جولة الحسم', '', STEPS.runoff],
       ['p-group1', 'اكتمال المجموعة الأولى', '', STEPS.group1],
       ['p-stage2', 'الجولة الثانية (13)', '', STEPS.stage2],
-      ['p-final', 'النهاية', '', STEPS.final]
+      ['p-final', 'النهاية', '', STEPS.final],
+      ['p-offline', 'انقطع الاتصال', '', () => { STEPS.wait(); setOnline(false); }]
     ]],
     ['شاشة القاعة', [
       ['s-wait', 'قبل البدء', '#screen', STEPS.wait],
@@ -1009,7 +1145,7 @@ html.is-screen{font-size:min(.8333vw,1.4815vh);background:var(--navy);scroll-pad
   const ALL = SCENES.flatMap(g2 => g2[1]);
   function scene(id) {
     const sc = ALL.find(x => x[0] === id); if (!sc) return;
-    clearInterval(simTimer);
+    clearInterval(simTimer); online = true;
     S.set(NS + 'scene', id);
     if (location.hash !== sc[2]) history.replaceState(null, '', location.pathname + location.search + sc[2]);
     building = true; try { sc[3](); } finally { building = false; }
@@ -1029,8 +1165,7 @@ html.is-screen{font-size:min(.8333vw,1.4815vh);background:var(--navy);scroll-pad
       '.rv-demo button[aria-pressed=true]{background:#051D49;color:#fff;border-color:#051D49}.rv-demo button:focus-visible{outline:2px solid #051D49;outline-offset:2px}' +
       '.rv-g{display:flex;gap:8px;align-items:center;margin-top:6px}.rv-g i{font-style:normal;color:#051D49;font-weight:700;flex:none;width:72px}' +
       '.rv-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px;min-width:0}.rv-pin{white-space:nowrap;align-self:center;margin-inline-start:6px}' +
-      '.rv-demo.folded .rv-body{display:none}' +
-      '.rv-ask{border:0;border-radius:16px;padding:22px;max-width:min(420px,calc(100vw - 32px))}.rv-ask::backdrop{background:rgba(5,29,73,.55)}';
+      '.rv-demo.folded .rv-body{display:none}'; // .rv-ask يُنسَّق في CSS التصميم (مصدر واحد)
     document.head.prepend(css); document.body.prepend(w);
     // ارتفاع الشريط متاح للتصميم كي لا تُقص الشاشات المثبتة على ارتفاع الشاشة
     const setBar = () => document.documentElement.style.setProperty('--rv-bar', w.offsetHeight + 'px');
@@ -1138,6 +1273,8 @@ html.is-screen{font-size:min(.8333vw,1.4815vh);background:var(--navy);scroll-pad
         sync();
         setInterval(() => { if (document.visibilityState !== 'hidden') sync(); }, location.hash === '#screen' ? 1500 : 2500);
         document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync(); });
+        addEventListener('online', () => sync());
+        addEventListener('offline', () => setOnline(false));
       }
       // نسخة المعاينة تستقبل الحالة المطلوبة من لوحة المنظّم برسالة (تعمل حتى لو كان أصل الصفحة معتمًا)
       if (PREVIEW) addEventListener('message', e => { if (e.source === g.parent && e.data && typeof e.data.rvScene === 'string' && ALL.some(x => x[0] === e.data.rvScene)) scene(e.data.rvScene); });
@@ -1145,7 +1282,9 @@ html.is-screen{font-size:min(.8333vw,1.4815vh);background:var(--navy);scroll-pad
       demoBar();
       paint(true);
     },
-    _: { load, simulate, reset, admin, scene, fastSim } // للاختبار
+    isAdmin: () => isAdmin && !PREVIEW,
+    on(n, f) { (hooks[n] = hooks[n] || []).push(f); },
+    _: { load, simulate, reset, admin, scene, fastSim, setOnline } // للاختبار
   };
 })(window);
 </script>
@@ -1160,7 +1299,9 @@ const I = {
   chev: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
   eye: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>',
   info: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.2"/></svg>',
-  back: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+  back: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  eyeoff: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M9.9 5.8A9.6 9.6 0 0 1 12 5.5C18 5.5 21.5 12 21.5 12a17 17 0 0 1-2.9 3.7M6.3 7.4A16.6 16.6 0 0 0 2.5 12S6 18.5 12 18.5c1.6 0 3-.4 4.2-1M10 10a2.8 2.8 0 0 0 4 4"/></svg>',
+  screen: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16.5V20"/></svg>'
 };
 const dot = (cls = '') => '<span class="dot ' + cls + '" aria-hidden="true"></span>';
 
@@ -1201,6 +1342,16 @@ function seats(progress, light) {
     Array.from({ length: 5 }, (_, i) => i < g[s - 1] ? dot('') : '<i></i>').join('') + '</div></div>').join('') + '</div>';
 }
 const topbar = (extra = '') => '<div class="topbar"><span class="logo">' + RV.logo() + '</span><span class="brand">' + E(C.brand) + '</span>' + extra + '</div>';
+// المنظّم داخل على هذا المتصفح؟ (قراءة فقط لمفاتيح base.js؛ نسخة المعاينة لا تُحسب)
+const PREVIEWING = String(window.name || '').indexOf('rv-preview') === 0;
+function isOrg() { return !PREVIEWING && RV.isAdmin(); }
+// رأس المنظّم الموحّد: الشعار واسم الورشة في المكان نفسه على شاشة الرمز واللوحة
+const orgId = (surf) => '<div class="id"><span class="logo">' + RV.logo() + '</span><b class="org">' + E(C.org) + '</b>' + (surf ? '<span class="surf">' + E(surf) + '</span>' : '') + '</div>';
+// حالة الاتصال: عنصر ثابت دائم الوجود (role=status)، يمتلئ حين ينقطع الاتصال ويفرغ حين يعود
+function netLine(vm) {
+  const scr = vm.route === 'screen', txt = !vm.offline ? '' : scr ? C.screen.offline : vm.route === 'admin' ? C.admin.offline : vm.state === 'open' ? C.net.offlineKept : C.net.offline;
+  return '<p class="' + (scr ? 'scr-net' : 'net') + (txt ? ' net-in' : '') + '" data-k="net" role="status">' + (txt ? dot() + '<span>' + E(txt) + '</span>' : '') + '</p>';
+}
 const truth = (txt) => '<p class="truth">' + I.eye + '<span>' + E(txt) + '</span></p>';
 const fixedIn = (vm, stage) => (vm.groups && vm.groups[stage] ? vm.groups[stage].length : 0);
 const strip = (n) => '<span class="strip-in s">' + Array.from({ length: n }, () => dot()).join('') + '</span>';
@@ -1247,12 +1398,13 @@ function vWait(vm) {
     '<aside class="side navy">' + topbar() +
       '<figure class="art">' + sheet({ slots: 5, filled: 5, label: C.open.left(5, 5) }) + '</figure>' +
       '<h1 tabindex="-1">' + E(C.wait.title) + '</h1><p class="lead">' + E(C.wait.lead) + '</p>' +
-      '<p class="who"><span>' + E(C.wait.signedAs) + '</span> <bdi dir="ltr">' + E(vm.me) + '</bdi><button class="btn text" type="button" data-act="logout">' + E(C.wait.notMe) + '</button></p>' +
+      who(vm) +
     '</aside>' +
     '<section class="main light"><h2>' + E(C.wait.readTitle) + '</h2><p class="sub">' + E(C.wait.readLead) + '</p>' +
       readList(vm.allRisks, ui.get('more', []), true) +
     '</section></div>';
 }
+const who = (vm) => '<p class="who"><span>' + E(C.wait.signedAs) + '</span> <bdi dir="ltr">' + E(vm.me) + '</bdi><button class="btn text" type="button" data-act="logout">' + E(C.wait.notMe) + '</button></p>';
 const selKey = (r) => 'sel:' + r.id;
 function vOpen(vm) {
   const r = vm.round, sel = ui.get(selKey(r), []).filter(id => r.pool.some(x => x.id === id)), left = r.pick - sel.length;
@@ -1272,13 +1424,13 @@ function vOpen(vm) {
     const chosen = r.pool.filter(x => sel.includes(x.id));
     const busy = ui.get('sending', false), err = ui.get('castErr', '');
     tray = '<button class="scrim" type="button" data-act="unreview" aria-label="' + E(C.review.back) + '" tabindex="-1"></button>' +
-      '<div class="tray navy" data-k="tray" role="region" aria-label="' + E(C.open.sheet) + '"><div class="review">' +
+      '<div class="tray navy" data-k="tray" role="dialog" aria-modal="true" aria-labelledby="rv-h"><div class="review">' +
       '<h2 tabindex="-1" id="rv-h">' + E(C.review.title(r.pick)) + '</h2>' +
       '<ol>' + chosen.map(x => '<li>' + dot() + '<span>' + E(x.title) + '</span></li>').join('') + '</ol>' +
       '<p class="final">' + E(C.review.final) + '</p>' + truth(C.review.truth) +
       '<p class="err" role="alert">' + (err ? I.info + '<span>' + E(err) + '</span>' : '') + '</p>' +
       '<div class="acts"><button class="btn ghost" type="button" data-act="unreview"' + (busy ? ' disabled' : '') + '>' + E(C.review.back) + '</button>' +
-      '<button class="btn go" type="button" data-test="cast" data-primary data-act="cast" aria-busy="' + busy + '">' + E(busy ? C.review.sending : C.review.cast) + '</button></div>' +
+      '<button class="btn go" type="button" data-test="cast" data-primary data-act="cast" aria-busy="' + busy + '">' + E(busy ? C.review.sending : ui.get('netFail') ? C.review.retry : C.review.cast) + '</button></div>' +
       '</div></div>';
   } else {
     tray = '<div class="tray navy" data-k="tray" role="region" aria-label="' + E(C.open.sheet) + '">' +
@@ -1292,6 +1444,7 @@ function vOpen(vm) {
   return '<div class="pg">' +
     '<aside class="side navy">' + topbar() +
       '<h1 tabindex="-1">' + E(C.open.title(r)) + '</h1><p class="lead">' + E(C.open.lead(r, fixed)) + '</p>' +
+      who(vm) +
       (r.kind === 'runoff' || r.stage === 2 ? seats(vm.progress) : '') +
       '<figure class="art desk" aria-hidden="true">' + sheet({ slots: r.pick, filled: left }) + '</figure>' +
       tray +
@@ -1377,7 +1530,7 @@ function vS(vm) {
   const rows = isRes ? vm.results.rows : vm.round.pool.map(x => ({ ...x, outcome: '' }));
   const fixed = (r.kind === 'runoff' && vm.groups[r.stage]) ? vm.groups[r.stage].filter(g => !rows.some(x => x.id === g.id)) : [];
   const n = fixed.length + rows.length;
-  const sd = isRes ? stripSize(rows[0] ? rows[0].votes : 1, 36 * remPx() , 22) : 16;
+  const sd = isRes ? wallDot(rows[0] ? rows[0].votes : 1) : 16;
   const won = rows.filter(x => x.outcome === 'won').length, tiedN = rows.filter(x => x.outcome === 'tied').length;
   let wall = fixed.map(g => '<li class="w fixed" data-k="f' + g.id + '"><span class="rk">' + dot() + '</span><span class="t">' + E(g.title) + '</span><span class="s"></span><span class="v"></span></li>').join('');
   rows.forEach((x, i) => {
@@ -1400,20 +1553,34 @@ function vS(vm) {
         : '<div class="mini-qr"><span>' + E(C.screen.late) + '</span><div class="qr" data-qr="' + E(vm.joinUrl) + '" data-keep></div></div>') +
     '</div></div>';
 }
+const SMALL_SCR = matchMedia('(max-width:1600px),(max-height:900px)');
+// قطر نقطة الجدار حتى يتسع أكبر عدد في عموده تمامًا: n نقطة + (n−1) فجوة .28rem + فاصل .55d كل خمس
+function wallDot(n) {
+  n = Math.max(1, n); const rem = remPx(), W = (SMALL_SCR.matches ? 30 : 36) * rem - 2, g = .28 * rem;
+  return Math.max(4, Math.min(22, Math.floor((W - (n - 1) * g) / (n + .55 * Math.floor(n / 5)))));
+}
 function remPx() { return parseFloat(getComputedStyle(document.documentElement).fontSize) || 16; }
 
 /* ═════════ المنظّم ═════════ */
 function vA(vm) {
   if (vm.state === 'locked') {
     const err = ui.get('pinErr', false);
-    return '<div class="pin navy"><form data-form="pin" novalidate><span class="logo">' + RV.logo() + '</span><h1>' + E(C.admin.title) + '</h1>' +
-      '<div class="field"><label for="pin">' + E(C.admin.pinLabel) + '</label><input id="pin" name="pin" data-test="pin" type="password" autocomplete="current-password" enterkeyhint="go" dir="ltr" data-key="pin" aria-describedby="pin-msg"' + (err ? ' aria-invalid="true"' : '') + '></div>' +
+    // رأس موحّد + طريق رجوع إلى صفحة الدخول (N1، N4)
+    return '<div class="pinpg navy"><header class="adm-head navy">' + orgId('') +
+      '<div class="links"><a class="btn ghost" href="' + E(homeHref()) + '" data-act="home">' + I.back + E(C.admin.home) + '</a></div></header>' +
+      '<div class="pin"><form data-form="pin" novalidate><h1 tabindex="-1">' + E(C.admin.title) + '</h1>' +
+      // اسم مستخدم مخفي حتى يحفظ مدير كلمات المرور الرمز باسم مفهوم
+      '<input type="text" name="username" autocomplete="username" value="' + E(C.admin.pmUser) + '" hidden aria-hidden="true" tabindex="-1">' +
+      '<div class="field"><label for="pin">' + E(C.admin.pinLabel) + '</label><input id="pin" name="pin" data-test="pin" type="password" inputmode="numeric" autocomplete="current-password" enterkeyhint="go" dir="ltr" data-key="pin" aria-describedby="pin-msg"' + (err ? ' aria-invalid="true"' : '') + '></div>' +
       '<p class="msg" id="pin-msg" role="status">' + (err ? I.info + '<span>' + E(C.admin.pinErr) + '</span>' : '') + '</p>' +
-      '<button class="btn go full" data-primary type="submit">' + E(C.admin.pinButton) + '</button></form></div>';
+      '<button class="btn go full" data-primary type="submit">' + E(C.admin.pinButton) + '</button></form></div></div>';
   }
-  const head = '<header class="adm-head navy"><div class="id"><span class="logo">' + RV.logo() + '</span><b>' + E(C.admin.title) + '</b></div>' +
+  // اللوحة = الريموت: شاشة القاعة هي ما يُعرض (تبويب جديد)، والباقي ثانوي
+  const head = '<header class="adm-head navy">' + orgId(C.admin.title) +
     seats(vm.progress) +
-    '<div class="links"><button class="btn text" type="button" data-act="apreview">' + E(C.admin.preview) + '</button><a class="btn text" href="#screen" target="_blank" rel="noopener">' + E(C.admin.screenLink) + '</a><button class="btn text" type="button" data-act="alock">' + E(C.admin.lock) + '</button></div></header>';
+    '<div class="links"><button class="btn text" type="button" data-act="apreview">' + E(C.admin.preview) + '</button>' +
+      '<a class="btn ghost" href="#screen" target="_blank">' + I.screen + '<span>' + E(C.admin.screenLink) + '</span><span class="vh">' + E(C.admin.newTab) + '</span></a>' +
+      '<button class="btn text" type="button" data-act="alock">' + E(C.admin.lock) + '</button></div></header>';
   const msg = '<p class="msgline" role="status">' + E(ui.get('admMsg', '')) + '</p>';
   const exp = '<button class="btn line" type="button" data-act="xv">' + E(C.admin.exportVotes) + '</button><button class="btn line" type="button" data-act="xr">' + E(C.admin.exportResults2) + '</button>';
   let now = '';
@@ -1431,17 +1598,21 @@ function vA(vm) {
   }
   let body = '';
   if (vm.state === 'open') {
-    const live = vm.live, max = Math.max(1, ...live.map(x => x.votes));
-    body = '<div class="cols">' +
+    const live = vm.live, max = Math.max(1, ...live.map(x => x.votes)), show = ui.get('admShow', false);
+    const priv = show
+      ? '<section class="panel"><h2>' + E(C.admin.votes) + ' <small class="num">' + vm.votes.length + '</small></h2>' +
+        (vm.votes.length ? '<ul class="list">' + vm.votes.map(v => '<li data-k="v' + E(v.email) + '"><div><span class="em">' + E(v.email) + '</span><div class="when num">' + E(v.at) + '</div></div>' +
+          '<span class="ids">' + v.ids.map(id => '<span class="chip ballot" title="' + E(RV.risk(id).title) + '"><b class="num">' + id + '</b><span>' + E(RV.risk(id).title) + '</span></span>').join('') + '</span>' +
+          '<button class="btn line" type="button" data-act="rm" data-email="' + E(v.email) + '">' + E(C.admin.remove) + '</button></li>').join('') + '</ul>' : '<p class="empty">' + E(C.admin.votesNone) + '</p>') + '</section>' +
+        '<section class="panel"><h2>' + E(C.admin.live) + ' <small>' + E(C.admin.liveNote) + '</small></h2><div class="list">' +
+        live.map(x => '<div class="livebar"><span class="chip">' + x.id + '</span><span>' + E(x.title) + '</span><b>' + x.votes + '</b><span class="bar"><i style="transform:scaleX(' + (x.votes / max).toFixed(3) + ')"></i></span></div>').join('') +
+        '</div></section>'
+      : '<section class="panel hid">' + I.eyeoff + '<p>' + E(C.admin.hiddenNote) + '</p></section>';
+    const toggle = '<div class="privbar"><button class="btn line" type="button" data-act="apriv" aria-expanded="' + show + '" aria-controls="adm-priv">' + (show ? I.eyeoff : I.eye) + '<span>' + E(show ? C.admin.conceal : C.admin.reveal) + '</span></button></div>';
+    body = '<div class="cols priv">' +
       '<section class="panel"><h2>' + E(C.admin.notVoted) + ' <small class="num">' + vm.notVoted.length + '</small></h2>' +
         (vm.notVoted.length ? '<ul class="list">' + vm.notVoted.map(e => '<li><span class="em">' + E(e) + '</span></li>').join('') + '</ul>' : '<p class="empty">' + E(C.admin.notVotedNone) + '</p>') + '</section>' +
-      '<section class="panel"><h2>' + E(C.admin.votes) + ' <small class="num">' + vm.votes.length + '</small></h2>' +
-        (vm.votes.length ? '<ul class="list">' + vm.votes.map(v => '<li data-k="v' + E(v.email) + '"><div><span class="em">' + E(v.email) + '</span><div class="when num">' + E(v.at) + '</div></div>' +
-          '<span class="ids">' + v.ids.map(id => '<span class="chip" title="' + E(RV.risk(id).title) + '">' + id + '</span>').join('') + '</span>' +
-          '<button class="btn line" type="button" data-act="rm" data-email="' + E(v.email) + '">' + E(C.admin.remove) + '</button></li>').join('') + '</ul>' : '<p class="empty">' + E(C.admin.votesNone) + '</p>') + '</section>' +
-      '<section class="panel"><h2>' + E(C.admin.live) + ' <small>' + E(C.admin.liveNote) + '</small></h2><div class="list">' +
-        live.map(x => '<div class="livebar"><span class="chip">' + x.id + '</span><span>' + E(x.title) + '</span><b>' + x.votes + '</b><span class="bar"><i style="transform:scaleX(' + (x.votes / max).toFixed(3) + ')"></i></span></div>').join('') +
-      '</div></section></div>';
+      '<div class="privwrap">' + toggle + '<div class="inner" id="adm-priv">' + priv + '</div></div></div>';
   }
   let last = '';
   if (vm.last && vm.state !== 'open') {
@@ -1531,8 +1702,63 @@ function signatures(vm, root, meta, before) {
 let NEXT = '';
 function view(vm, meta) {
   if (vm.route === 'p' && meta.prev && meta.prev.state === 'open' && vm.state === 'voted') pendingPress = true;
-  return vm.route === 'screen' ? vS(vm) : vm.route === 'admin' ? vA(vm) : vP(vm, meta);
+  const org = vm.route === 'screen' && isOrg()
+    ? '<a class="scr-org" data-k="scrorg" href="#admin">' + I.back + '<span>' + E(C.admin.title) + '</span></a>' : '';
+  return netLine(vm) + org + (vm.route === 'screen' ? vS(vm) : vm.route === 'admin' ? vA(vm) : vP(vm, meta));
 }
+const homeHref = () => location.pathname + location.search;
+// إعادة الإرسال تلقائيًا مرة واحدة لما يرجع الاتصال (مراجعة 6 ديسمبر)
+RV.on && RV.on('online', () => {
+  if (ui.get('review') && ui.get('netFail') && !ui.get('sending')) { ui.all().netFail = false; const b = document.querySelector('[data-act=cast]'); if (b) b.click(); }
+});
+/* الجدار: إن لم تتسع السطور بأحجامها، تُضغط سطور «خارج الطاولة» أولًا ثم الباقي (لا تمرير، لا قص) */
+let wallRO = null, wallSeen = null;
+function fitWall(wall) {
+  if (!wall) return;
+  // يعيد القياس إن تغيّر ارتفاع الجدار (تغيير حجم النافذة، شريط المتصفح، شريط التجربة)
+  if (wall !== wallSeen && typeof ResizeObserver === 'function') {
+    wallSeen = wall; if (wallRO) wallRO.disconnect();
+    let h = wall.clientHeight;
+    wallRO = new ResizeObserver(() => { if (Math.abs(wall.clientHeight - h) > 1) { h = wall.clientHeight; fitWall(wall); } });
+    wallRO.observe(wall);
+  }
+  wall.removeAttribute('data-fit');
+  for (let k = 1; k <= 3 && wall.scrollHeight > wall.clientHeight + 1; k++) wall.dataset.fit = k;
+}
+/* المراجعة على الجوال نافذة حقيقية: الخلفية خاملة (inert)، وEscape = «عدّل» */
+const PHONE = matchMedia('(max-width:959px)');
+function reviewModal(vm, root) {
+  const tray = root.querySelector('.tray[role=dialog]'), modal = !!tray && PHONE.matches;
+  if (tray) tray.setAttribute('aria-modal', String(modal));
+  const side = root.querySelector('.side');
+  [root.querySelector('.main'), ...(side ? [...side.children].filter(el => !el.matches('.tray,.scrim')) : []), root.querySelector('.net')].forEach(el => {
+    if (!el) return; if (modal) el.setAttribute('inert', ''); else el.removeAttribute('inert');
+  });
+}
+/* المراجعة والسجل: فتحها يضيف خطوة في السجل، فزر الرجوع يغلقها ولا يخرج من الموقع */
+const sheetInHistory = () => !!(history.state && history.state.rvSheet);
+function closeReview() {
+  if (ui.get('sending')) return;
+  if (sheetInHistory()) history.back(); // popstate يغلقها
+  else { ui.set('review', ''); const b = document.querySelector('[data-test=go]'); if (b) b.focus(); }
+}
+addEventListener('popstate', () => {
+  if (!sheetInHistory() && ui.get('review') && document.body.dataset.route === 'p') {
+    if (ui.get('sending')) { history.pushState({ rvSheet: 1 }, ''); return; } // لا إغلاق أثناء الإرسال
+    ui.set('review', ''); const b = document.querySelector('[data-test=go]'); if (b) b.focus();
+  }
+  RV.repaint();
+});
+addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.body.dataset.route === 'p' && ui.get('review') && !document.querySelector('dialog[open]')) { e.preventDefault(); closeReview(); }
+});
+/* شاشة القاعة: رابط المنظّم والمؤشر يظهران مع الحركة ويختفيان بعد سكون */
+let idleT = null;
+function wake() { document.documentElement.classList.add('awake'); clearTimeout(idleT); idleT = setTimeout(() => document.documentElement.classList.remove('awake'), 2500); }
+['pointermove', 'pointerdown', 'keydown'].forEach(t => addEventListener(t, () => { if (document.body.dataset.route === 'screen') wake(); }, { passive: true }));
+let rsT = null;
+addEventListener('resize', () => { if (document.body.dataset.route !== 'screen') return; clearTimeout(rsT); rsT = setTimeout(() => RV.repaint(), 150); });
+
 RV.init({
   // ربط شريط «نموذج أولي» بحالة الاختيار والمراجعة في هذا الاتجاه (معاينة فقط)
   preview: { pick: (r, ids) => RV.ui.set(selKey(r), ids), review: (r) => RV.ui.set('review', r.id) },
@@ -1552,6 +1778,8 @@ RV.init({
     const keepCover = before && before.get('__cover');
     if (keepCover) keepCover.remove(); // يُعاد إضافته في التوقيع
     patch(root, t.content);
+    fitWall(root.querySelector('.wall'));
+    reviewModal(vm, root);
     // الدخول الأول فقط (Emil: لا حركة للعائد)
     if (meta.first && meta.motion && vm.route === 'p' && vm.state === 'join')
       [...root.querySelectorAll('.art, h1, .lead, .join-form > *')].forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: i * 50, easing: EASE, fill: 'backwards' }));
@@ -1586,16 +1814,20 @@ RV.init({
       else note = C.open.full;
       ui.all().trayMsg = note; ui.set(k, s);
     },
-    review() { ui.all().castErr = ''; ui.all()._focusReview = true; const st = RV._.load(); ui.set('review', st.rounds[st.rounds.length - 1].id); },
-    unreview() { if (ui.get('sending')) return; ui.set('review', ''); const b = document.querySelector('[data-test=go]'); if (b) b.focus(); },
+    review() {
+      ui.all().castErr = ''; ui.all()._focusReview = true; const st = RV._.load();
+      if (!sheetInHistory()) history.pushState({ rvSheet: 1 }, '');
+      ui.set('review', st.rounds[st.rounds.length - 1].id);
+    },
+    unreview() { closeReview(); },
     cast(el) {
       if (ui.get('sending')) return; // لا إرسال مزدوج
       const st = RV._.load(), r = st.rounds[st.rounds.length - 1], sel = ui.get('sel:' + r.id, []);
       ui.all().castErr = ''; ui.set('sending', true);
-      RV.vote(sel).then(res => {
+      Promise.resolve().then(() => RV.vote(sel)).catch(() => ({ ok: false, err: 'network' })).then(res => {
         ui.all().sending = false;
-        if (res.ok) { ui.all().review = ''; ui.all().trayMsg = ''; ui.set('sel:' + r.id, []); }
-        else ui.set('castErr', res.err === 'closed' ? C.review.errClosed : res.err === 'already' ? C.review.errAlready : res.err === 'count' ? C.review.errCount : C.review.errNetwork);
+        if (res.ok) { ui.all().review = ''; ui.all().trayMsg = ''; ui.all().netFail = false; ui.set('sel:' + r.id, []); if (sheetInHistory()) history.back(); }
+        else { ui.all().netFail = res.err === 'network'; ui.set('castErr', res.err === 'closed' ? C.review.errClosed : res.err === 'already' ? C.review.errAlready : res.err === 'count' ? C.review.errCount : C.review.errNetwork); }
       });
     },
     aopen() { RV.admin.open(); ui.set('admMsg', ''); },
@@ -1607,7 +1839,12 @@ RV.init({
     rm(el) { const e = el.dataset.email; RV.ask(C.admin.removeAsk(e), C.admin.removeOk, C.admin.removeNo).then(y => { if (y) RV.admin.removeVote(e); }); },
     xv() { RV.admin.exportVotes().then(() => ui.set('admMsg', C.admin.exported)); },
     xr() { RV.admin.exportResults().then(() => ui.set('admMsg', C.admin.exported)); },
-    alock() { RV.admin.logout(); }
+    alock() { RV.admin.logout(); },
+    apriv() { ui.set('admShow', !ui.get('admShow', false)); },
+    home(el, e) { // رجوع إلى صفحة الدخول في السجل نفسه (بلا إعادة تحميل)
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      e.preventDefault(); history.pushState(null, '', homeHref()); RV.repaint();
+    }
   }
 });
 })();
