@@ -842,7 +842,7 @@ html.is-screen:not(.awake) body{cursor:none}
     const ctl = typeof AbortController === 'function' ? new AbortController() : null;
     const tm = setTimeout(() => ctl && ctl.abort(), 9000);
     try {
-      const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: ctl && ctl.signal, cache: 'no-store' });
+      const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(body), signal: ctl && ctl.signal, cache: 'no-store' });
       return await r.json();
     } catch (e) { return { ok: false, err: 'network' }; } finally { clearTimeout(tm); }
   }
@@ -1273,7 +1273,17 @@ html.is-screen:not(.awake) body{cursor:none}
       setInterval(() => paint(), 1500);
       if (REMOTE) {
         sync();
-        setInterval(() => { if (document.visibilityState !== 'hidden') sync(); }, location.hash === '#screen' ? 1500 : 2500);
+        // وتيرة المزامنة حسب الحاجة (90 جوالًا × ساعتين يجب أن يبقى ضمن حصة Supabase المجانية)
+        // الطلب «بسيط» (text/plain) فلا يرسل المتصفح طلب OPTIONS قبله، فيتنصّف عدد الاستدعاءات
+        let lastSync = 0;
+        const every = () => {
+          const rt = route(); if (rt === 'screen') return 2000; if (rt === 'admin') return 2500;
+          const st = load(), r = cur(st);
+          if (!me) return 6000;                                  // قبل الدخول
+          if (r && r.status === 'open' && !(r.votes && r.votes[me])) return 6000; // يختار الآن: يكفي أن يعرف الإغلاق
+          return 3500;                                           // ينتظر الفتح أو النتيجة
+        };
+        setInterval(() => { if (document.visibilityState !== 'hidden' && Date.now() - lastSync >= every()) { lastSync = Date.now(); sync(); } }, 500);
         document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync(); });
         addEventListener('online', () => sync());
         addEventListener('offline', () => setOnline(false));
@@ -1796,7 +1806,7 @@ RV.init({
       if (!r.ok) { ui.set('joinErr', r.err); input.focus(); input.select(); } else ui.set('joinErr', '');
     },
     'form:pin'(f) {
-      const input = f.querySelector('input');
+      const input = f.querySelector('#pin'); // ليس أول حقل: قبله حقل اسم المستخدم المخفي لمدير كلمات المرور
       Promise.resolve(RV.admin.login(input.value)).then(ok => {
         if (!ok) { ui.set('pinErr', true); const i2 = document.getElementById('pin'); if (i2) { i2.focus(); i2.select(); } } else ui.set('pinErr', false);
       });
