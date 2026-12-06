@@ -60,6 +60,7 @@ bdi{unicode-bidi:isolate}
 .btn.text{min-height:44px;padding:0 4px;color:inherit;text-decoration:underline;text-underline-offset:6px;text-decoration-color:currentColor;text-decoration-thickness:1px;font-weight:500;opacity:.92}
 .btn.full{width:100%}
 .btn[aria-busy=true]{pointer-events:none}
+.btn.ghost:disabled,.btn.line:disabled{opacity:.45}
 @media (hover:hover) and (pointer:fine){
   .btn.go:hover{background:#FF7150}
   .btn.line:hover{border-color:var(--ink-2)}
@@ -164,9 +165,11 @@ body[data-state=open] .main{padding-bottom:calc(var(--tray) + 40px + var(--safe-
 .res .meta{grid-column:2/4;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:14px;color:var(--ink-2)}
 .res li.out .rt{color:var(--ink-2);font-weight:400}
 .res li.out .rv{color:var(--ink-2);font-weight:500}
-.strip{display:flex;flex-wrap:wrap;gap:3px;align-items:center;grid-column:2/4}
+/* شريط النقاط: نقطة لكل صوت، مجمّعة في كتل (5 في صف واحد، أو 10 = عمودان من 5 حين يكبر العدد)
+   حتى لا تصغر النقطة عن حد يُرى. الكتل تلتف كاملة على الجوال، فلكل سطر سعة واحدة في كل الصفوف. */
+.blk{display:grid;grid-template-rows:repeat(var(--r,1),var(--sd,8px));grid-auto-flow:column;grid-auto-columns:var(--sd,8px);gap:calc(var(--sd,8px) * .2)}
+.strip{display:flex;flex-wrap:wrap;gap:calc(var(--sd,8px) * .9) calc(var(--sd,8px) * .7);align-items:flex-start;grid-column:2/4}
 .strip .dot{--d:var(--sd,8px);box-shadow:inset 0 -1px 0 rgba(5,29,73,.16)}
-.strip .dot:nth-child(5n){margin-inline-end:calc(var(--sd,8px) * .6)}
 .tag{display:inline-flex;gap:6px;align-items:center;font-weight:500;color:var(--ink)}
 .tag .dot{--d:12px}
 .tag.mine{color:var(--ink-2);font-weight:400}
@@ -245,7 +248,7 @@ html.is-screen{font-size:min(.8333vw,1.4815vh);background:var(--navy);scroll-pad
 .qr svg{width:100%;height:100%}
 .wallwrap{position:relative;flex:1;min-height:0}
 /* أعمدة الجدار متغيرات، حتى تتفق السطور والغطاء والخط الفاصل في المقاسين */
-.scr{--rkw:3.5rem;--sw:36rem;--vw:5rem;--gp:1.5rem;--wp:2rem}
+.scr{--rkw:3.5rem;--sw:50rem;--vw:5rem;--gp:1.5rem;--wp:2rem}
 .wall{background:var(--paper);color:var(--ink);border-radius:1.4rem;height:100%;display:flex;flex-direction:column;justify-content:flex-start;padding:.75rem var(--wp);overflow:hidden}
 /* السطر لا يكون أقصر من سطر نصه أبدًا: الحد الأدنى للسطر هو محتواه (min-height:auto) مع حشوة،
    وكل الأعمدة بارتفاع سطر محسوب (كان رقم الأصوات يرث line-height 1.7 فيصير المسار أطول من السطر ويخرج العنوان منه).
@@ -255,9 +258,8 @@ html.is-screen{font-size:min(.8333vw,1.4815vh);background:var(--navy);scroll-pad
 .w>*{line-height:1.3;min-width:0}
 .w .rk{font-size:1.6rem;line-height:1;color:var(--ink-3);text-align:center}
 .w .t{position:relative;z-index:1;font-size:1.625rem;line-height:1.35;font-weight:500;text-wrap:balance}
-.w .s{display:flex;align-items:center;gap:.28rem;flex-wrap:nowrap;overflow:hidden;line-height:1}
+.w .s{display:flex;align-items:center;gap:calc(var(--sd,1.1rem) * .7);flex-wrap:nowrap;overflow:hidden;line-height:1}
 .w .s .dot{--d:var(--sd,1.1rem);box-shadow:inset 0 -.12rem 0 rgba(5,29,73,.16)}
-.w .s .dot:nth-child(5n){margin-inline-end:calc(var(--sd,1.1rem) * .55)}
 .w .v{font-size:2.4rem;line-height:1;font-weight:700;text-align:left}
 .w.won,.w.tied,.w.fixed{--pb:.15rem}
 .w.out{--pb:.05rem}
@@ -317,7 +319,7 @@ html.is-screen{font-size:min(.8333vw,1.4815vh);background:var(--navy);scroll-pad
    والمساحة تُستعاد من الرأس والحواف لا من سطور الجدار (مراجعة B3–B6) */
 @media (max-width:1600px),(max-height:900px){
   html.is-screen{font-size:min(.9375vw,1.6667vh)}
-  .scr{--rkw:3rem;--sw:30rem;--vw:4rem;--gp:1rem;--wp:1.5rem;padding:1.5rem 3rem 1.25rem}
+  .scr{--rkw:3rem;--sw:44rem;--vw:4rem;--gp:1rem;--wp:1.5rem;padding:1.5rem 3rem 1.25rem}
   .scr-head{margin-bottom:1rem;gap:2rem}
   .scr-head h1{font-size:2.75rem;line-height:1.2}
   .scr-head .sub{font-size:1.5rem;margin-top:.25rem}
@@ -388,23 +390,63 @@ html.is-screen:not(.awake) body{cursor:none}
 .chip{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 6px;border-radius:999px;background:var(--shade);font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
 .list .btn.line{min-height:44px;padding:0 14px;font-size:15px}
 .empty{color:var(--ink-2);font-size:15px;margin-top:10px}
-.livebar{display:grid;grid-template-columns:28px minmax(0,1fr) 40px;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.45}
+/* العدّ الحي: سطر لكل خطر؛ في الإطار الضيق يقع الشريط تحت العنوان، وفي العريض في السطر نفسه */
+.livebar{display:grid;grid-template-columns:28px minmax(0,1fr) 36px;grid-template-areas:"n t v" ". bar bar";gap:4px 10px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.45}
 .livebar:first-child{border-top:0}
-.livebar .bar{grid-column:2/3;height:6px;border-radius:3px;background:var(--shade);overflow:hidden}
+.livebar .chip{grid-area:n}.livebar .lt{grid-area:t;min-width:0}.livebar b{grid-area:v}
+.livebar .bar{grid-area:bar;height:6px;border-radius:3px;background:var(--shade);overflow:hidden}
 .livebar .bar i{display:block;height:100%;background:var(--ink-2);border-radius:3px;transform-origin:right;transition:transform 200ms var(--ease)}
-.livebar b{text-align:left;font-weight:700;font-variant-numeric:tabular-nums}
+.livebar b{text-align:left;font-weight:700;font-variant-numeric:tabular-nums;font-size:15px}
 .pin{min-height:100dvh;display:grid;place-items:center;padding:24px var(--pad)}
 .pin form{width:100%;max-width:380px;background:var(--bg);color:var(--ink);border-radius:20px;padding:28px 24px}
 .pin h1{font-size:24px;font-weight:500;margin:16px 0 20px}
 .pin input{text-align:center;letter-spacing:normal}
 .adm .seats .tb span{font-size:12px}
+/* لوحة الـ90: أداة بحث فوق القائمتين، وقوائم بإطار محدود الطول، وسطر واحد لكل صوت */
+.admtools{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end}
+.admtools .find{flex:1 1 260px;max-width:440px;display:grid;gap:6px}
+.admtools label{font-size:14px;font-weight:500;color:var(--ink-2);line-height:1.4}
+.findbox{position:relative;display:block}
+.findbox .ico{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--ink-2);pointer-events:none}
+.findbox input{width:100%;min-height:48px;padding:0 44px 0 14px;font-size:16px;border:1.5px solid var(--ink-2);border-radius:12px;background:var(--paper);color:var(--ink);-webkit-appearance:none;appearance:none}
+.findbox input:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.admtools>.btn{min-height:48px;padding:0 16px;font-size:15px;gap:8px}
+.ppl{container-type:inline-size;min-width:0}
+.ppl .ph{display:flex;justify-content:space-between;align-items:center;gap:4px 12px;flex-wrap:wrap}
+.ppl .ph .btn.text{font-size:14px}
+.ppl h2 small.num{font-weight:500;color:var(--ink-2)}
+.scrl{position:relative;margin-top:10px;max-height:min(30rem,56dvh);overflow:auto;overscroll-behavior:contain;border-block:1px solid var(--line);scrollbar-gutter:stable;-webkit-overflow-scrolling:touch}
+.nv-p .scrl{max-height:min(36rem,60dvh)}
+.scrl:focus-visible{outline:2px solid var(--navy);outline-offset:2px;border-radius:4px}
+.em{display:block;direction:ltr;text-align:right;unicode-bidi:isolate;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;font-weight:500}
+.elist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));column-gap:20px}
+.elist li{padding:6px 2px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.5}
+.blist>.bal{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"who rm" "ids rm";gap:6px 12px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line)}
+.blist>.bal:last-child{border-bottom:0}
+.bal .who2{grid-area:who;display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline;min-width:0}
+.bal .who2 .em{font-size:14px;line-height:1.5}
+.bal .when{font-size:13px;color:var(--ink-2)}
+.bal .ids{grid-area:ids;display:flex;flex-wrap:wrap;gap:4px}
+.bal .ids .chip b{font-weight:700}
+.bal .ids.long .chip.ballot{max-width:100%}
+.blist>.bal.long{grid-template-areas:"who rm" "ids ids"}
+.bal .rm{grid-area:rm;min-height:44px;padding:0 12px;font-size:14px}
+.lives{margin-top:8px}
+@container (min-width:600px){
+  .blist>.bal{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"who ids rm"}
+  .bal .who2{flex-direction:column;gap:0}
+  .blist>.bal.long{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"who rm" "ids ids"}
+  .bal.long .who2{flex-direction:row;gap:0 10px}
+  .livebar{grid-template-columns:28px minmax(0,1fr) minmax(80px,28%) 36px;grid-template-areas:"n t bar v";padding:4px 0}
+}
+/* الجوال: الأصوات والعدّ قبل «لم يصوّتوا بعد»، والعدّ قبل الأصوات */
+@media (max-width:959px){ .cols.priv .privwrap{order:-1} }
 @media (min-width:960px){
   .adm-head{padding:14px 40px}
   .adm-main{padding:28px 40px 56px}
   .now{grid-template-columns:1fr auto auto;gap:32px}
   .cols{grid-template-columns:1fr 1.3fr 1fr}
-  .cols.priv{grid-template-columns:1fr 2.3fr}
-  .privwrap .inner{grid-template-columns:1.3fr 1fr}
+  .cols.priv{grid-template-columns:minmax(260px,1fr) 2.6fr;align-items:start}
 }
 
 /* ═════════ حوار التأكيد (RV.ask) · مصدره الوحيد هنا ═════════
@@ -695,6 +737,8 @@ html.is-screen:not(.awake) body{cursor:none}
       close: 'أغلق الجولة',
       closeAsk: (v, j) => 'إغلاق الجولة؟ صوّت ' + v + ' من ' + j + '. تظهر النتيجة على الشاشة، ولا يُقبل تصويت بعدها.',
       closeOk: 'أغلق الجولة',
+      closeEmpty: 'لا يمكن إغلاق الجولة قبل أن يصوّت أحد.', // ux-araby 6 ديسمبر (R6)
+      actFail: 'لم يصل طلبك. تحقق من اتصالك وحاول مرة أخرى.', // ux-araby 6 ديسمبر
       closeNo: 'ليس بعد',
       doneTitle: 'انتهت الجولتان',
       doneDesc: 'اكتملت المخاطر العشرة.',
@@ -721,7 +765,13 @@ html.is-screen:not(.awake) body{cursor:none}
       reveal: 'أظهر الأصوات والعدّ', // ux-araby 6 ديسمبر: معتمد
       conceal: 'أخفِ الأصوات والعدّ', // ux-araby 6 ديسمبر: معتمد
       hiddenNote: 'مخفية حتى لا تراها القاعة لو عُرضت اللوحة على الشاشة.', // ux-araby 6 ديسمبر: بلا «هذه»، ويسمّي اللوحة
-      offline: 'انقطع الاتصال، فقد لا تكون الأرقام محدّثة. نعيد المحاولة تلقائيًا.' // ux-araby 6 ديسمبر: نفس صياغة المشارك
+      offline: 'انقطع الاتصال، فقد لا تكون الأرقام محدّثة. نعيد المحاولة تلقائيًا.', // ux-araby 6 ديسمبر: نفس صياغة المشارك
+      // لوحة الـ90 (فريق نادر، 6 ديسمبر)
+      find: 'ابحث بالبريد', // ux-araby 6 ديسمبر: معتمد: تسمية حقل البحث فوق القائمتين
+      findNone: 'لم نجد بريدًا يطابق بحثك.', // ux-araby 6 ديسمبر: معتمد: نتيجة بحث فارغة
+      shown: (n, t) => n + ' من ' + t, // ux-araby 6 ديسمبر: معتمد: عدّاد العنوان أثناء البحث (مثل «3 من 63»)
+      titlesShow: 'أظهر العناوين', // ux-araby 6 ديسمبر: معتمد: يُظهر عناوين المخاطر بجانب أرقامها في الأصوات
+      titlesHide: 'أخفِ العناوين' // ux-araby 6 ديسمبر: معتمد: عكسه، على وزن «أخفِ الأصوات والعدّ»
     }
   };
 })(window);
@@ -849,9 +899,15 @@ html.is-screen:not(.awake) body{cursor:none}
   let online = true;
   function setOnline(v) { if (online === v) return; online = v; g.RV && (g.RV.online = v); paint(true); if (v) emit('online'); }
   const hooks = {}; function emit(n) { (hooks[n] || []).forEach(f => { try { f(); } catch (e) {} }); }
-  let syncing = false;
-  async function sync() {
-    if (!REMOTE || syncing) return; syncing = true;
+  // مزامنة واحدة في كل لحظة. من يطلبها أثناء طلب جارٍ ينتظر طلبًا جديدًا بعده (لا يأخذ ردًا قديمًا)
+  let syncP = null, again = false;
+  function sync() {
+    if (!REMOTE) return Promise.resolve();
+    if (syncP) { again = true; return syncP; }
+    syncP = (async () => { do { again = false; await syncOnce(); } while (again); })().finally(() => { syncP = null; });
+    return syncP;
+  }
+  async function syncOnce() {
     try {
       const sent = S.get(SESS) || L.get(SESS);
       const d = await api({ action: 'state', email: me, s: sent });
@@ -864,7 +920,7 @@ html.is-screen:not(.awake) body{cursor:none}
         if (isAdmin && !d.admin && sent && sent === nowTok) { isAdmin = false; S.del(SESS); L.del(SESS); S.del(ADM); }
         setOnline(true);
       } else setOnline(false);
-    } finally { syncing = false; }
+    } catch (e) { setOnline(false); }
     paint();
   }
 
@@ -1295,6 +1351,7 @@ html.is-screen:not(.awake) body{cursor:none}
       paint(true);
     },
     isAdmin: () => isAdmin && !PREVIEW,
+    refresh: () => sync(), // يجلب أحدث حالة من الخادم (للمنظّم قبل التأكيد)
     on(n, f) { (hooks[n] = hooks[n] || []).push(f); },
     _: { load, simulate, reset, admin, scene, fastSim, setOnline } // للاختبار
   };
@@ -1313,7 +1370,8 @@ const I = {
   info: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.2"/></svg>',
   back: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
   eyeoff: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M9.9 5.8A9.6 9.6 0 0 1 12 5.5C18 5.5 21.5 12 21.5 12a17 17 0 0 1-2.9 3.7M6.3 7.4A16.6 16.6 0 0 0 2.5 12S6 18.5 12 18.5c1.6 0 3-.4 4.2-1M10 10a2.8 2.8 0 0 0 4 4"/></svg>',
-  screen: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16.5V20"/></svg>'
+  screen: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16.5V20"/></svg>',
+  search: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>'
 };
 const dot = (cls = '') => '<span class="dot ' + cls + '" aria-hidden="true"></span>';
 
@@ -1366,11 +1424,19 @@ function netLine(vm) {
 }
 const truth = (txt) => '<p class="truth">' + I.eye + '<span>' + E(txt) + '</span></p>';
 const fixedIn = (vm, stage) => (vm.groups && vm.groups[stage] ? vm.groups[stage].length : 0);
-const strip = (n) => '<span class="strip-in s">' + Array.from({ length: n }, () => dot()).join('') + '</span>';
-function stripSize(max, width, cap) { // حجم النقطة حتى تتسع كل الأصوات في سطر واحد، مجمّعة خمسًا خمسًا
-  max = Math.max(1, max); const per = width / (max * 1.3 + Math.floor(max / 5) * .6);
-  return Math.max(4, Math.min(cap, Math.floor(per)));
+/* النقاط بأي عدد (0–90): نقطة لكل صوت، في كتل من 5 (صف واحد) أو 10 (صفان × 5 أعمدة).
+   القطر يُحسب من أكبر عدد حتى يتسع في عرضه، والفجوات نِسب من القطر (.2 داخل الكتلة، .7 بين الكتل) كما في CSS. */
+function dotFit(max, W, rows) {
+  const cols = Math.ceil(Math.max(1, max) / rows), bl = Math.ceil(cols / 5);
+  return W / (cols + .2 * (cols - bl) + .7 * (bl - 1));
 }
+const q4 = (x) => Math.floor(x * 4) / 4;
+// الجوال واللوحة: صف واحد ما دامت النقطة ≥ min، وإلا كتل العشرة، وإن ضاق العرض تلتف الكتل كاملة (لا تصغر عن min)
+function stripLayout(max, W, min, cap1, cap2) {
+  const d1 = dotFit(max, W, 1); if (d1 >= min) return { d: q4(Math.min(cap1, d1)), r: 1 };
+  return { d: q4(Math.max(min, Math.min(cap2, dotFit(max, W, 2)))), r: 2 };
+}
+const dotBlocks = (n, r) => { let h = ''; for (let i = 0; i < n; i += 5 * r) h += '<span class="blk">' + dot().repeat(Math.min(5 * r, n - i)) + '</span>'; return h; };
 
 /* ═════════ المشارك ═════════ */
 function vP(vm, meta) {
@@ -1477,7 +1543,7 @@ function vVoted(vm) {
       '</section></div>';
 }
 function resRows(res, my, width) {
-  const sd = stripSize(res.rows[0] ? res.rows[0].votes : 1, width, 11);
+  const L = stripLayout(Math.max(1, ...res.rows.map(x => x.votes)), width - 4, 7, 11, 10);
   const won = res.rows.filter(x => x.outcome === 'won').length, tiedN = res.rows.filter(x => x.outcome === 'tied').length;
   let h = '';
   res.rows.forEach((x, i) => {
@@ -1486,7 +1552,7 @@ function resRows(res, my, width) {
     const isMine = (my || []).includes(x.id);
     h += '<li class="' + x.outcome + '" data-k="x' + x.id + '"><div class="rrow"><span class="rk num">' + x.rank + '</span><p class="rt">' + E(x.title) + '</p>' +
       '<span class="rv num" aria-label="' + E(C.results.votes(x.votes)) + '">' + x.votes + '</span>' +
-      '<span class="strip" style="--sd:' + sd + 'px" aria-hidden="true">' + Array.from({ length: x.votes }, () => dot()).join('') + '</span>' +
+      '<span class="strip" style="--sd:' + L.d + 'px;--r:' + L.r + '" aria-hidden="true">' + dotBlocks(x.votes, L.r) + '</span>' +
       '<p class="meta">' + (x.outcome === 'won' ? '<span class="tag">' + E(C.results.won) + '</span>' : x.outcome === 'tied' ? '<span class="tag">' + E(C.results.tied) + '</span>' : '') +
       (isMine ? '<span class="tag mine">' + dot() + E(C.results.mine) + '</span>' : '') + '</p></div></li>';
   });
@@ -1542,13 +1608,13 @@ function vS(vm) {
   const rows = isRes ? vm.results.rows : vm.round.pool.map(x => ({ ...x, outcome: '' }));
   const fixed = (r.kind === 'runoff' && vm.groups[r.stage]) ? vm.groups[r.stage].filter(g => !rows.some(x => x.id === g.id)) : [];
   const n = fixed.length + rows.length;
-  const sd = isRes ? wallDot(rows[0] ? rows[0].votes : 1) : 16;
+  const WD = isRes ? wallDot(Math.max(1, ...rows.map(x => x.votes))) : { d: 16, r: 1 };
   const won = rows.filter(x => x.outcome === 'won').length, tiedN = rows.filter(x => x.outcome === 'tied').length;
   let wall = fixed.map(g => '<li class="w fixed" data-k="f' + g.id + '"><span class="rk">' + dot() + '</span><span class="t">' + E(g.title) + '</span><span class="s"></span><span class="v"></span></li>').join('');
   rows.forEach((x, i) => {
     if (isRes && won > 0 && i === won && won < rows.length) wall += '<li class="wcut" data-k="cut" aria-hidden="true">' + (tiedN ? '<span class="z">' + E(C.results.tieTitle) + '</span>' : '<span></span>') + '<span>' + E(C.results.line(r.seats)) + '</span></li>';
     wall += '<li class="w ' + (x.outcome || '') + '" data-k="w' + x.id + '"><span class="rk num">' + (isRes ? x.rank : '') + '</span><span class="t">' + E(x.title) + '</span>' +
-      '<span class="s" aria-hidden="true">' + (isRes ? Array.from({ length: x.votes }, () => dot()).join('') : '') + '</span>' +
+      '<span class="s" aria-hidden="true">' + (isRes ? dotBlocks(x.votes, WD.r) : '') + '</span>' +
       '<span class="v num">' + (isRes ? x.votes : '') + '</span></li>';
   });
   const head = isRes
@@ -1556,7 +1622,7 @@ function vS(vm) {
       '<div class="counter"><span class="big num">' + r.voters + '</span><span class="of">' + E(C.screen.resultsLead(r).replace(/^\d+\s*/, '')) + '</span></div>'
     : '<div><h1>' + E(C.screen.openTitle(r)) + '</h1><p class="sub">' + E(C.screen.openSub(r)) + '</p></div>' +
       '<div class="counter"><span class="big num">' + vm.voters + '</span><span class="of">' + E(C.screen.of(vm.joined)) + '</span></div>';
-  return '<div class="scr board" data-k="board" style="--sd:' + sd + 'px">' +
+  return '<div class="scr board" data-k="board" style="--sd:' + WD.d + 'px;--r:' + WD.r + '">' +
     '<div class="scr-head">' + head + '</div>' +
     '<div class="wallwrap" data-k="wallwrap"><ol class="wall on-paper" data-k="wall" style="--rows:' + n + '">' + wall + '</ol>' +
       (isRes ? '' : '<div class="cover" data-k="cover"><span class="rows5">' + Array.from({ length: r.pick }, () => '<span class="ring"></span>').join('') + '</span><p>' + E(C.screen.cover) + '</p></div>') + '</div>' +
@@ -1566,10 +1632,13 @@ function vS(vm) {
     '</div></div>';
 }
 const SMALL_SCR = matchMedia('(max-width:1600px),(max-height:900px)');
-// قطر نقطة الجدار حتى يتسع أكبر عدد في عموده تمامًا: n نقطة + (n−1) فجوة .28rem + فاصل .55d كل خمس
+/* نقطة الجدار تُقرأ من آخر القاعة: لا تقل عن .75rem تقريبًا (≈9px على 1280×720) عند 90 صوتًا.
+   حتى ~38 صوتًا: صف واحد بكتل الخمسة. فوقها: كتل العشرة (صفان × 5)، فيبقى طول الشريط متناسبًا مع العدد
+   (عمود لكل صوتين)، وكل كتلة = 10 تُعدّ بالعين. العرض من --sw في CSS (44rem / 50rem) فلا يتجاوز عموده أبدًا. */
 function wallDot(n) {
-  n = Math.max(1, n); const rem = remPx(), W = (SMALL_SCR.matches ? 30 : 36) * rem - 2, g = .28 * rem;
-  return Math.max(4, Math.min(22, Math.floor((W - (n - 1) * g) / (n + .55 * Math.floor(n / 5)))));
+  const rem = remPx(), W = (SMALL_SCR.matches ? 44 : 50) * rem - 4;
+  const d1 = dotFit(n, W, 1); if (d1 >= .85 * rem) return { d: q4(Math.min(1.3 * rem, d1)), r: 1 };
+  return { d: q4(Math.min(1 * rem, dotFit(n, W, 2))), r: 2 };
 }
 function remPx() { return parseFloat(getComputedStyle(document.documentElement).fontSize) || 16; }
 
@@ -1610,27 +1679,43 @@ function vA(vm) {
   }
   let body = '';
   if (vm.state === 'open') {
-    const live = vm.live, max = Math.max(1, ...live.map(x => x.votes)), show = ui.get('admShow', false);
+    /* لـ90 شخصًا: بحث واحد بالبريد يصفّي القائمتين، وكل قائمة في إطار بطول محدود (عدّاد في عنوانها)،
+       وكل صوت سطر واحد: البريد + أرقام المخاطر الخمسة (العناوين عند الطلب)، و«احذف الصوت» في السطر نفسه بتأكيد.
+       العدّ الحي قبل الأصوات على الجوال، وبجانبها على الكمبيوتر، فلا يُمرَّر فوق 63 صوتًا للوصول إليه. */
+    const live = vm.live, max = Math.max(1, ...live.map(x => x.votes)), show = ui.get('admShow', false), titles = ui.get('admTitles', false);
+    const qRaw = String(ui.get('admQ', '')), q = qRaw.trim().toLowerCase(), hit = (e) => !q || String(e).toLowerCase().includes(q);
+    const votes = vm.votes.filter(v => hit(v.email)), nv = vm.notVoted.filter(hit);
+    const cnt = (n, t) => '<small class="num">' + E(q ? C.admin.shown(n, t) : String(t)) + '</small>';
+    const none = '<p class="empty">' + E(C.admin.findNone) + '</p>';
+    const ballot = (v) => '<li class="bal' + (titles ? ' long' : '') + '" data-k="v' + E(v.email) + '"><div class="who2"><bdi class="em" dir="ltr">' + E(v.email) + '</bdi><span class="when num">' + E(v.at) + '</span></div>' +
+      '<ul class="ids' + (titles ? ' long' : '') + '" aria-label="' + E(C.admin.votes) + '">' + v.ids.slice().sort((a, b) => a - b).map(id => {
+        const t = RV.risk(id).title;
+        return '<li class="chip' + (titles ? ' ballot' : '') + '" title="' + E(t) + '"><b class="num">' + id + '</b>' + (titles ? '<span>' + E(t) + '</span>' : '<span class="vh">' + E(t) + '</span>') + '</li>';
+      }).join('') + '</ul>' +
+      '<button class="btn line rm" type="button" data-act="rm" data-email="' + E(v.email) + '">' + E(C.admin.remove) + '<span class="vh"> ' + E(v.email) + '</span></button></li>';
     const priv = show
-      ? '<section class="panel"><h2>' + E(C.admin.votes) + ' <small class="num">' + vm.votes.length + '</small></h2>' +
-        (vm.votes.length ? '<ul class="list">' + vm.votes.map(v => '<li data-k="v' + E(v.email) + '"><div><span class="em">' + E(v.email) + '</span><div class="when num">' + E(v.at) + '</div></div>' +
-          '<span class="ids">' + v.ids.map(id => '<span class="chip ballot" title="' + E(RV.risk(id).title) + '"><b class="num">' + id + '</b><span>' + E(RV.risk(id).title) + '</span></span>').join('') + '</span>' +
-          '<button class="btn line" type="button" data-act="rm" data-email="' + E(v.email) + '">' + E(C.admin.remove) + '</button></li>').join('') + '</ul>' : '<p class="empty">' + E(C.admin.votesNone) + '</p>') + '</section>' +
-        '<section class="panel"><h2>' + E(C.admin.live) + ' <small>' + E(C.admin.liveNote) + '</small></h2><div class="list">' +
-        live.map(x => '<div class="livebar"><span class="chip">' + x.id + '</span><span>' + E(x.title) + '</span><b>' + x.votes + '</b><span class="bar"><i style="transform:scaleX(' + (x.votes / max).toFixed(3) + ')"></i></span></div>').join('') +
-        '</div></section>'
+      ? '<section class="panel ppl live-p" data-k="livep"><h2>' + E(C.admin.live) + ' <small>' + E(C.admin.liveNote) + '</small></h2><div class="lives">' +
+        live.map(x => '<div class="livebar" data-k="lb' + x.id + '"><span class="chip num">' + x.id + '</span><span class="lt">' + E(x.title) + '</span><span class="bar"><i style="transform:scaleX(' + (x.votes / max).toFixed(3) + ')"></i></span><b class="num">' + x.votes + '</b></div>').join('') +
+        '</div></section>' +
+        '<section class="panel ppl votes-p" data-k="votesp"><div class="ph"><h2>' + E(C.admin.votes) + ' ' + cnt(votes.length, vm.votes.length) + '</h2>' +
+          (vm.votes.length ? '<button class="btn text" type="button" data-act="atitles" aria-pressed="' + titles + '">' + E(titles ? C.admin.titlesHide : C.admin.titlesShow) + '</button>' : '') + '</div>' +
+        (!vm.votes.length ? '<p class="empty">' + E(C.admin.votesNone) + '</p>' : !votes.length ? none :
+          '<div class="scrl" data-k="vscrl" tabindex="0" role="region" aria-label="' + E(C.admin.votes) + '"><ul class="blist">' + votes.map(ballot).join('') + '</ul></div>') + '</section>'
       : '<section class="panel hid">' + I.eyeoff + '<p>' + E(C.admin.hiddenNote) + '</p></section>';
-    const toggle = '<div class="privbar"><button class="btn line" type="button" data-act="apriv" aria-expanded="' + show + '" aria-controls="adm-priv">' + (show ? I.eyeoff : I.eye) + '<span>' + E(show ? C.admin.conceal : C.admin.reveal) + '</span></button></div>';
-    body = '<div class="cols priv">' +
-      '<section class="panel"><h2>' + E(C.admin.notVoted) + ' <small class="num">' + vm.notVoted.length + '</small></h2>' +
-        (vm.notVoted.length ? '<ul class="list">' + vm.notVoted.map(e => '<li><span class="em">' + E(e) + '</span></li>').join('') + '</ul>' : '<p class="empty">' + E(C.admin.notVotedNone) + '</p>') + '</section>' +
-      '<div class="privwrap">' + toggle + '<div class="inner" id="adm-priv">' + priv + '</div></div></div>';
+    const toggle = '<button class="btn line" type="button" data-act="apriv" aria-expanded="' + show + '" aria-controls="adm-priv">' + (show ? I.eyeoff : I.eye) + '<span>' + E(show ? C.admin.conceal : C.admin.reveal) + '</span></button>';
+    const tools = '<div class="admtools" data-k="admtools"><div class="find"><label for="admq">' + E(C.admin.find) + '</label>' +
+      '<span class="findbox">' + I.search + '<input id="admq" data-k="admq" type="search" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" value="' + E(qRaw) + '"></span></div>' + toggle + '</div>';
+    body = tools + '<div class="cols priv">' +
+      '<section class="panel ppl nv-p" data-k="nvp"><h2>' + E(C.admin.notVoted) + ' ' + cnt(nv.length, vm.notVoted.length) + '</h2>' +
+        (!vm.notVoted.length ? '<p class="empty">' + E(C.admin.notVotedNone) + '</p>' : !nv.length ? none :
+          '<div class="scrl" data-k="nvscrl" tabindex="0" role="region" aria-label="' + E(C.admin.notVoted) + '"><ul class="elist">' + nv.map(e => '<li data-k="n' + E(e) + '"><bdi class="em" dir="ltr">' + E(e) + '</bdi></li>').join('') + '</ul></div>') + '</section>' +
+      '<div class="privwrap"><div class="inner" id="adm-priv">' + priv + '</div></div></div>';
   }
   let last = '';
   if (vm.last && vm.state !== 'open') {
     const L = vm.last;
     last = '<section class="panel"><h2>' + E(C.admin.lastTitle(L)) + ' <small>' + E(C.screen.resultsLine(L)) + '</small></h2>' +
-      '<ol class="poster res light" style="margin-top:12px">' + resRows(L, [], 360) + '</ol></section>';
+      '<ol class="poster res light" style="margin-top:12px">' + resRows(L, [], innerWidth >= 960 ? 640 : innerWidth - 156) + '</ol></section>';
   }
   const hist = vm.history.length ? '<section class="panel"><h2>' + E(C.admin.history) + '</h2><div class="acts" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">' + exp + '</div></section>' : '';
   return '<div class="adm">' + head + '<main class="adm-main">' + now + msg + body + last + hist + '</main></div>';
@@ -1764,6 +1849,9 @@ addEventListener('popstate', () => {
 addEventListener('keydown', e => {
   if (e.key === 'Escape' && document.body.dataset.route === 'p' && ui.get('review') && !document.querySelector('dialog[open]')) { e.preventDefault(); closeReview(); }
 });
+/* بحث المنظّم بالبريد: يصفّي القائمتين أثناء الكتابة (الحقل نفسه يبقى، فلا يضيع التركيز ولا المؤشر) */
+addEventListener('input', e => { if (e.target && e.target.id === 'admq') ui.set('admQ', e.target.value); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && e.target && e.target.id === 'admq' && e.target.value) { e.preventDefault(); e.target.value = ''; ui.set('admQ', ''); } });
 /* شاشة القاعة: رابط المنظّم والمؤشر يظهران مع الحركة ويختفيان بعد سكون */
 let idleT = null;
 function wake() { document.documentElement.classList.add('awake'); clearTimeout(idleT); idleT = setTimeout(() => document.documentElement.classList.remove('awake'), 2500); }
@@ -1771,6 +1859,11 @@ function wake() { document.documentElement.classList.add('awake'); clearTimeout(
 let rsT = null;
 addEventListener('resize', () => { if (document.body.dataset.route !== 'screen') return; clearTimeout(rsT); rsT = setTimeout(() => RV.repaint(), 150); });
 
+// بعد فتح أو إغلاق: إن رفضه الخادم لأن منظّمًا آخر سبقنا فلا رسالة، وإلا نقول إن الطلب لم يصل
+function afterAct(ok, done) {
+  if (ok !== false) { ui.set('admMsg', ''); return; }
+  Promise.resolve(RV.refresh && RV.refresh()).then(() => ui.set('admMsg', done(RV._.load()) ? '' : C.admin.actFail));
+}
 RV.init({
   // ربط شريط «نموذج أولي» بحالة الاختيار والمراجعة في هذا الاتجاه (معاينة فقط)
   preview: { pick: (r, ids) => RV.ui.set(selKey(r), ids), review: (r) => RV.ui.set('review', r.id) },
@@ -1842,17 +1935,25 @@ RV.init({
         else { ui.all().netFail = res.err === 'network'; ui.set('castErr', res.err === 'closed' ? C.review.errClosed : res.err === 'already' ? C.review.errAlready : res.err === 'count' ? C.review.errCount : C.review.errNetwork); }
       });
     },
-    aopen() { RV.admin.open(); ui.set('admMsg', ''); },
+    aopen() { ui.set('admMsg', ''); Promise.resolve(RV.admin.open()).then(ok => afterAct(ok, st2 => st2.rounds[st2.rounds.length - 1].status === 'open')); },
     aclose() {
-      const vm = { v: RV._.load() }, r = vm.v.rounds[vm.v.rounds.length - 1];
-      const v = Object.keys(r.votes).length, j = Object.keys(vm.v.joined).length;
-      RV.ask(C.admin.closeAsk(v, j), C.admin.closeOk, C.admin.closeNo).then(y => { if (y) RV.admin.close(); });
+      // أحدث عدد من الخادم قبل التأكيد (قد يصوّت كثيرون في آخر ثانيتين)
+      Promise.resolve(RV.refresh && RV.refresh()).then(() => {
+        const st = RV._.load(), r = st.rounds[st.rounds.length - 1];
+        if (!r || r.status !== 'open') return;
+        const v = Object.keys(r.votes).length, j = Object.keys(st.joined).length;
+        if (!v) { ui.set('admMsg', C.admin.closeEmpty); return; } // R6: لا إغلاق بلا أصوات
+        RV.ask(C.admin.closeAsk(v, j), C.admin.closeOk, C.admin.closeNo).then(y => {
+          if (y) Promise.resolve(RV.admin.close()).then(ok => afterAct(ok, st2 => { const x = st2.rounds.find(q => q.id === r.id); return x && x.status !== 'open'; }));
+        });
+      });
     },
     rm(el) { const e = el.dataset.email; RV.ask(C.admin.removeAsk(e), C.admin.removeOk, C.admin.removeNo).then(y => { if (y) RV.admin.removeVote(e); }); },
     xv() { RV.admin.exportVotes().then(() => ui.set('admMsg', C.admin.exported)); },
     xr() { RV.admin.exportResults().then(() => ui.set('admMsg', C.admin.exported)); },
     alock() { RV.admin.logout(); },
     apriv() { ui.set('admShow', !ui.get('admShow', false)); },
+    atitles() { ui.set('admTitles', !ui.get('admTitles', false)); },
     home(el, e) { // رجوع إلى صفحة الدخول في السجل نفسه (بلا إعادة تحميل)
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
       e.preventDefault(); history.pushState(null, '', homeHref()); RV.repaint();
