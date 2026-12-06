@@ -856,6 +856,8 @@ html.is-screen:not(.awake) body{cursor:none}
       const sent = S.get(SESS) || L.get(SESS);
       const d = await api({ action: 'state', email: me, s: sent });
       if (d && Array.isArray(d.rounds)) {
+        // السيرفر يرجّع النتيجة نصًا (jsonb محفوظ كنص)، فنحوّلها لكائن قبل أي عرض
+        d.rounds.forEach(r => { if (typeof r.result === 'string') { try { r.result = JSON.parse(r.result); } catch (e) { r.result = null; } } });
         rst = d;
         // سباق: لو دخل المنظّم أثناء طلب قديم بلا رمز، لا نطرده
         const nowTok = S.get(SESS) || L.get(SESS);
