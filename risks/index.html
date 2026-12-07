@@ -900,7 +900,7 @@ html.is-screen:not(.awake) body{cursor:none}
   function setOnline(v) { if (online === v) return; online = v; g.RV && (g.RV.online = v); paint(true); if (v) emit('online'); }
   const hooks = {}; function emit(n) { (hooks[n] || []).forEach(f => { try { f(); } catch (e) {} }); }
   // مزامنة واحدة في كل لحظة. من يطلبها أثناء طلب جارٍ ينتظر طلبًا جديدًا بعده (لا يأخذ ردًا قديمًا)
-  let syncP = null, again = false;
+  let syncP = null, again = false; let lastRejoin = 0;
   function sync() {
     if (!REMOTE) return Promise.resolve();
     if (syncP) { again = true; return syncP; }
@@ -915,6 +915,12 @@ html.is-screen:not(.awake) body{cursor:none}
         // السيرفر يرجّع النتيجة نصًا (jsonb محفوظ كنص)، فنحوّلها لكائن قبل أي عرض
         d.rounds.forEach(r => { if (typeof r.result === 'string') { try { r.result = JSON.parse(r.result); } catch (e) { r.result = null; } } });
         rst = d;
+        // ورشة جديدة (المنظّم صفّر البيانات): ننسى اختيارات أمس المحفوظة على الجهاز، ونبقي البريد
+        const EP = NS + 'epoch', prevEp = L.get(EP);
+        if (d.epoch && prevEp && prevEp !== d.epoch) { uiState = {}; S.set(UI, '{}'); S.del(SEEN); seen.clear(); }
+        if (d.epoch) L.set(EP, d.epoch);
+        // المشارك محفوظ بريده على جهازه لكن الخادم لا يعرفه (تصفير، أو ضاع طلب الدخول): نسجّله من جديد بصمت
+        if (me && d.meJoined === false && route() === 'p' && Date.now() - lastRejoin > 8000) { lastRejoin = Date.now(); api({ action: 'join', email: me }).then(r => { if (r && r.ok) sync(); }); }
         // سباق: لو دخل المنظّم أثناء طلب قديم بلا رمز، لا نطرده
         const nowTok = S.get(SESS) || L.get(SESS);
         if (isAdmin && !d.admin && sent && sent === nowTok) { isAdmin = false; S.del(SESS); L.del(SESS); S.del(ADM); }
