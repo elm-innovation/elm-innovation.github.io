@@ -503,6 +503,53 @@ html.is-screen:not(.awake) body{cursor:none}
   .rv-ask[open],.rv-ask[open]::backdrop,.net-in{animation:none}
   .slot .dot,.tray .dots .dot{transition:opacity 120ms ease!important}
 }
+/* ═════════ المؤقت (7 ديسمبر): المنظّم يختار، والعدّ واحد في كل مكان ═════════ */
+.clock{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--on-2);margin-bottom:8px}
+.clock .cv{font-size:20px;font-weight:700;color:var(--on);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.clock.low .cv{color:var(--peach)}
+.clock.up .lab,.clock.up .cv,.aclock.up .lab,.aclock.up .cv,.sclock.up .lab,.sclock.up .cv{display:none}
+.clock .cu{color:var(--peach);font-weight:500;font-size:15px;line-height:1.6}
+.clock .cu:empty,.aclock .cu:empty,.sclock .cu:empty{display:none}
+.review .clock{margin:-4px 0 12px}
+.tmr{grid-column:1/-1;display:grid;gap:10px;border-top:1px solid var(--line);padding-top:16px}
+/* على الجوال: اختيار المؤقت قبل زر الفتح، حتى يُقرَّر قبل أن تبدأ الجولة */
+@media (max-width:959px){.now .tmr{order:2}.now .acts{order:3}}
+.tmr .tl{font-size:14px;font-weight:500;color:var(--ink-2)}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg .btn{min-height:44px;padding:0 14px;font-size:15px;border:1px solid var(--line-2);background:var(--paper);color:var(--ink);font-weight:500}
+.seg .btn[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:var(--on)}
+.tmr .tnote{font-size:14px;color:var(--ink-2);line-height:1.6}
+.aclock{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.aclock .lab{font-size:15px;color:var(--ink-2)}
+.aclock .cv{font-size:40px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.aclock.low .cv{color:var(--orange)}
+.aclock .cu{font-size:17px;font-weight:500;line-height:1.5;color:var(--ink)}
+.tmr .row2{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.tmr .row2 .btn.line{min-height:44px;padding:0 16px;font-size:15px}
+.sclock{display:flex;flex-direction:column;align-items:center;gap:.4rem;flex:none;min-width:12rem}
+.sclock .lab{font-size:1.4rem;color:var(--on-2)}
+.sclock .cv{font-size:5.5rem;line-height:1;font-weight:700;font-variant-numeric:tabular-nums;color:var(--on)}
+.sclock.low .cv{color:var(--peach)}
+.sclock .cu{font-size:2.6rem;line-height:1.2;font-weight:700;color:var(--peach);text-align:center}
+.scr-head .rhs{display:flex;align-items:center;gap:3.5rem;flex:none}
+@media (prefers-reduced-motion:no-preference){.sclock.low .cv,.aclock.low .cv{animation:tpulse 1s ease-in-out infinite}}
+@keyframes tpulse{50%{opacity:.55}}
+/* رابط النتائج */
+.keep{margin-top:20px;display:grid;gap:10px;justify-items:start}
+.keep .btn{min-height:48px}
+.keep .kmsg{font-size:14px;color:var(--on-2);line-height:1.6}
+.keep .kmsg:empty{display:none}
+.keep .kurl{font-size:13px;color:var(--on);overflow-wrap:anywhere;user-select:all;background:var(--navy-2);padding:8px 10px;border-radius:8px}
+.scr.fin .scr-head{align-items:center}
+.arch .arow{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}
+.arch .arow:first-of-type{border-top:0}
+.arch .arow p{font-size:15px;line-height:1.5}
+.arch .arow p small{color:var(--ink-2);font-size:13px;margin-inline-start:8px}
+.arch .arow .acts{display:flex;flex-wrap:wrap;gap:8px}
+.arch .arow .btn{min-height:44px;padding:0 14px;font-size:14px}
+.arch .anote{font-size:14px;color:var(--ink-2);margin-top:4px}
+.arch .alist{margin-top:10px}
+.arch>.btn{margin-top:12px;min-height:44px;font-size:15px}
 </style>
 </head>
 <body>
@@ -693,6 +740,45 @@ html.is-screen:not(.awake) body{cursor:none}
       viaRunoff: 'بعد الحسم'
     },
 
+    /* ── المؤقت (7 ديسمبر، ux-araby): المنظّم يحدد لكل جولة مدتها وما يحدث عند انتهائها ── */
+    timer: {
+      label: 'المؤقت',
+      none: 'بلا مؤقت',
+      dur: (s) => s < 60 ? s + ' ثانية' : s === 60 ? 'دقيقة' : s === 120 ? 'دقيقتان' : (s / 60) + ' دقائق',
+      whenUp: 'عند انتهاء الوقت',
+      alert: 'نبّهني فقط',
+      auto: 'أغلق الجولة',
+      noteAlert: 'يظهر العدّ على الشاشة والجوالات، وتغلق الجولة بنفسك.',
+      noteAuto: 'تُغلق الجولة وحدها بعد انتهاء الوقت بثماني ثوانٍ، حتى تصل الأصوات الأخيرة.',
+      start: 'شغّل مؤقتًا',
+      add: 'أضف دقيقة',
+      stop: 'أوقف المؤقت',
+      left: 'الوقت المتبقي',
+      adminUpAuto: 'انتهى الوقت، وتُغلق الجولة خلال ثوانٍ.',
+      adminUpAlert: 'انتهى الوقت. أغلق الجولة حين تكون جاهزًا.',
+      pUpAuto: 'انتهى الوقت. أرسل اختيارك الآن قبل إغلاق الجولة.',
+      pUpAlert: 'انتهى الوقت. أرسل اختيارك الآن.',
+      screenUp: 'انتهى الوقت'
+    },
+
+    /* ── رابط النتائج الدائم (7 ديسمبر، ux-araby) ── */
+    share: {
+      save: 'احفظ رابط النتائج',
+      copied: 'نُسخ الرابط. افتحه متى شئت لترى النتائج.',
+      manual: 'انسخ الرابط واحفظه:',
+      title: 'المخاطر العشرة ذات الأولوية',
+      screen: 'امسحوا الرمز لتحتفظوا بالنتائج'
+    },
+    rpage: {
+      title: 'المخاطر العشرة ذات الأولوية',
+      when: (d) => 'ورشة المخاطر المؤسسية · ' + d,
+      pendingTitle: 'النتائج لم تكتمل بعد',
+      pendingLead: 'تظهر المخاطر العشرة هنا حين تنتهي الجولتان.',
+      missingTitle: 'لم نجد هذه النتائج',
+      missingLead: 'تأكد من الرابط، أو اطلبه من منظّم الورشة.',
+      loading: 'جارٍ تحميل النتائج…'
+    },
+
     /* ── شريط المجموعتين ── */
     seats: {
       label: 'المخاطر المختارة',
@@ -771,7 +857,17 @@ html.is-screen:not(.awake) body{cursor:none}
       findNone: 'لم نجد بريدًا يطابق بحثك.', // ux-araby 6 ديسمبر: معتمد: نتيجة بحث فارغة
       shown: (n, t) => n + ' من ' + t, // ux-araby 6 ديسمبر: معتمد: عدّاد العنوان أثناء البحث (مثل «3 من 63»)
       titlesShow: 'أظهر العناوين', // ux-araby 6 ديسمبر: معتمد: يُظهر عناوين المخاطر بجانب أرقامها في الأصوات
-      titlesHide: 'أخفِ العناوين' // ux-araby 6 ديسمبر: معتمد: عكسه، على وزن «أخفِ الأصوات والعدّ»
+      titlesHide: 'أخفِ العناوين', // ux-araby 6 ديسمبر: معتمد: عكسه، على وزن «أخفِ الأصوات والعدّ»
+      // رابط النتائج والأرشيف (ux-araby 7 ديسمبر)
+      copyLink: 'انسخ رابط النتائج',
+      linkCopied: 'نُسخ رابط النتائج. شاركه مع الحضور.',
+      archTitle: 'الورش السابقة',
+      archNote: 'كل تصفير يحفظ الورشة هنا قبل مسحها.',
+      archShow: 'اعرض الورش السابقة',
+      archLoading: 'جارٍ التحميل…',
+      archNone: 'لا توجد ورش سابقة محفوظة.',
+      archRow: (d, n) => d + ' · دخل ' + count(n, 'person'),
+      archPartial: 'لم تكتمل'
     }
   };
 })(window);
@@ -805,6 +901,9 @@ html.is-screen:not(.awake) body{cursor:none}
   let rst = null; // آخر حالة من الخادم
   const KEY = NS + 'state:v2', ME = NS + 'me', UI = NS + 'ui', ADM = NS + 'admin', SEEN = NS + 'seen';
   const PIN = '2026'; // للتجربة فقط
+  // المؤقت: مهلة بعد انتهاء الوقت لأصوات في الطريق قبل الإغلاق التلقائي (نفس GRACE في core.mjs)
+  const GRACE = 8000;
+  let skew = 0; // فرق ساعة الخادم عن ساعة الجهاز، حتى يعدّ كل جوال من نفس اللحظة
   const EMAIL = /^[^@\s]+@elm\.sa$/i;
 
   /* ---------- تخزين آمن ---------- */
@@ -820,10 +919,11 @@ html.is-screen:not(.awake) body{cursor:none}
   /* ---------- الحالة ---------- */
   function mkRound(st, stage, kind, pool, pick, seats) {
     st.seq = (st.seq || 0) + 1;
-    return { id: 'r' + st.seq, stage, kind, pool: pool.slice(), pick, seats, status: 'ready', votes: {}, openedAt: null, closedAt: null, result: null };
+    return { id: 'r' + st.seq, stage, kind, pool: pool.slice(), pick, seats, status: 'ready', votes: {}, openedAt: null, closedAt: null, result: null,
+      timerSec: 0, autoClose: false, endsAt: null };
   }
   function fresh() {
-    const st = { v: 2, seq: 0, rounds: [], groups: { 1: [], 2: [] }, joined: {}, done: false };
+    const st = { v: 2, seq: 0, rounds: [], groups: { 1: [], 2: [] }, joined: {}, done: false, epoch: String(Date.now()) };
     st.rounds.push(mkRound(st, 1, 'main', RISKS.map(r => r.id), 5, 5));
     return st;
   }
@@ -873,6 +973,14 @@ html.is-screen:not(.awake) body{cursor:none}
     } else st.done = true;
   }
 
+  // النموذج المحلي فقط: الإغلاق التلقائي بعد المهلة (في النسخة الحية يفعله الخادم)
+  function autoTick() {
+    if (REMOTE) return;
+    const st = load(), r = cur(st);
+    if (r.status === 'open' && r.autoClose && r.endsAt && Date.now() > r.endsAt + GRACE)
+      commit(st2 => { const r2 = cur(st2); if (closeRound(st2) === false) r2.autoClose = false; });
+  }
+
   /* ---------- ذاكرة الواجهة (للتصميم) ---------- */
   let uiState = {}; try { uiState = JSON.parse(S.get(UI) || '{}'); } catch (e) {}
   // «جارٍ الإرسال» لا تعيش بعد تحديث الصفحة، وإلا علق المشارك (مراجعة 6 ديسمبر)
@@ -908,12 +1016,14 @@ html.is-screen:not(.awake) body{cursor:none}
     return syncP;
   }
   async function syncOnce() {
+    if (route() === 'results') return loadResults();
     try {
       const sent = S.get(SESS) || L.get(SESS);
       const d = await api({ action: 'state', email: me, s: sent });
       if (d && Array.isArray(d.rounds)) {
         // السيرفر يرجّع النتيجة نصًا (jsonb محفوظ كنص)، فنحوّلها لكائن قبل أي عرض
         d.rounds.forEach(r => { if (typeof r.result === 'string') { try { r.result = JSON.parse(r.result); } catch (e) { r.result = null; } } });
+        if (typeof d.now === 'number') { const k = d.now - Date.now(); if (Math.abs(k - skew) > 1500) skew = k; }
         rst = d;
         // ورشة جديدة (المنظّم صفّر البيانات): ننسى اختيارات أمس المحفوظة على الجهاز، ونبقي البريد
         const EP = NS + 'epoch', prevEp = L.get(EP);
@@ -967,7 +1077,28 @@ html.is-screen:not(.awake) body{cursor:none}
       if (String(pin).trim() === PIN) { isAdmin = true; S.set(ADM, '1'); paint(true); return true; } return false;
     },
     logout() { if (REMOTE) { api({ action: 'logout', s: S.get(SESS) || L.get(SESS) }); S.del(SESS); L.del(SESS); } isAdmin = false; S.del(ADM); paint(true); },
-    open() { if (REMOTE) return remoteAdmin('open'); return commit(st => { const r = cur(st); if (r.status !== 'ready' || st.done) return false; r.status = 'open'; r.openedAt = Date.now(); }); },
+    open() { if (REMOTE) return remoteAdmin('open'); return commit(st => { const r = cur(st); if (r.status !== 'ready' || st.done) return false; r.status = 'open'; r.openedAt = Date.now(); r.endsAt = r.timerSec ? r.openedAt + r.timerSec * 1000 : null; }); },
+    // المؤقت: { sec?: ثوانٍ (0 = بلا مؤقت), auto?: يُغلق وحده عند الانتهاء, add?: ثوانٍ تُضاف للجاري }
+    timer(o) {
+      o = o || {};
+      if (REMOTE) return remoteAdmin('timer', o);
+      return commit(st => {
+        const r = cur(st), at = Date.now(); if (r.status !== 'ready' && r.status !== 'open') return false;
+        if (o.sec !== undefined) { r.timerSec = o.sec; r.endsAt = r.status === 'open' && o.sec > 0 ? at + o.sec * 1000 : null; }
+        if (o.add !== undefined) { if (r.status !== 'open' || !r.endsAt) return false; r.endsAt = Math.max(r.endsAt, at) + o.add * 1000; }
+        if (o.auto !== undefined) r.autoClose = !!o.auto;
+      });
+    },
+    // الورش السابقة (يحفظها التصفير): قائمة، وتنزيل أصواتها ونتائجها بنفس ملفات اليوم
+    archives() { if (!REMOTE) return Promise.resolve([]); return api({ action: 'archives', s: S.get(SESS) || L.get(SESS) }).then(r => (r && r.ok ? r.list : null)); },
+    exportArchive(id, which) {
+      return api({ action: 'archive', s: S.get(SESS) || L.get(SESS), id }).then(r => {
+        if (!r || !r.ok) return { ok: false };
+        const st = fromArchive(r.data), day = dayTag(st);
+        return which === 'votes' ? exportVotes(st, day) : exportResults(st, day);
+      });
+    },
+    resultsUrl: () => resultsUrl(),
     close() { if (REMOTE) return remoteAdmin('close'); return commit(closeRound); },
     removeVote(email) { if (REMOTE) return remoteAdmin('removeVote', { email }); return commit(st => { const r = cur(st); if (r.status !== 'open' || !r.votes[email]) return false; delete r.votes[email]; }); },
     exportVotes, exportResults
@@ -989,18 +1120,29 @@ html.is-screen:not(.awake) body{cursor:none}
   const ordF = s => ['', 'الأولى', 'الثانية'][s];
   const rName = r => (r.kind === 'runoff' ? 'حسم · ' : '') + 'الجولة ' + ordF(r.stage);
   const time = t => t ? new Date(t).toLocaleString('ar-SA-u-nu-latn', { hour: '2-digit', minute: '2-digit', second: '2-digit', day: 'numeric', month: 'short' }) : '';
-  function exportVotes() {
-    const st = load(), rows = [['الجولة', 'البريد', 'وقت التصويت', 'الاختيار 1', 'الاختيار 2', 'الاختيار 3', 'الاختيار 4', 'الاختيار 5']];
-    st.rounds.forEach(r => Object.entries(r.votes).sort((a, b) => a[1].at - b[1].at).forEach(([e, v]) => rows.push([rName(r), e, time(v.at), ...v.ids.map(id => id + '. ' + BY[id].title)])));
-    return download('أصوات-أولويات-المخاطر.csv', csv(rows));
+  const dayTag = st => { const t = Math.max(0, ...st.rounds.map(r => r.closedAt || r.openedAt || 0)); return t ? new Date(t).toISOString().slice(0, 10) : ''; };
+  function fromArchive(d) {
+    const st = { rounds: [], groups: { 1: [], 2: [] }, joined: d.joined || {}, done: !!d.done };
+    const by = {};
+    (d.rounds || []).forEach(r => { const x = { id: 'r' + r.id, stage: r.stage, kind: r.kind, pool: (r.pool || []).map(Number), pick: r.pick, seats: r.seats, status: r.status,
+      openedAt: r.opened_at && Number(r.opened_at), closedAt: r.closed_at && Number(r.closed_at), result: typeof r.result === 'string' ? JSON.parse(r.result) : r.result, votes: {} }; by[r.id] = x; st.rounds.push(x); });
+    (d.votes || []).forEach(v => { const r = by[v.round_id]; if (r) r.votes[v.email] = { ids: v.ids.map(Number), at: Number(v.at) }; });
+    (d.groups || []).forEach(x => st.groups[x.stage] && st.groups[x.stage].push({ id: Number(x.risk_id), votes: Number(x.votes), round: 'r' + x.round_id, kind: x.kind }));
+    return st;
   }
-  function exportResults() {
-    const st = load(), rows = [['الجولة', 'عدد المصوّتين', 'الترتيب', 'رقم الخطر', 'الخطر', 'الأصوات', 'النتيجة']];
+  function exportVotes(stIn, day) {
+    const st = stIn && stIn.rounds ? stIn : load(), rows = [['الجولة', 'البريد', 'وقت التصويت', 'الاختيار 1', 'الاختيار 2', 'الاختيار 3', 'الاختيار 4', 'الاختيار 5']];
+    st.rounds.forEach(r => Object.entries(r.votes).sort((a, b) => a[1].at - b[1].at).forEach(([e, v]) => rows.push([rName(r), e, time(v.at), ...v.ids.map(id => id + '. ' + BY[id].title)])));
+    // اسم لاتيني: Chrome يتجاهل الاسم العربي ويحفظ الملف باسم «download» بلا امتداد (اختبار 7 ديسمبر)
+    return download('elm-risk-votes-' + (typeof day === 'string' && day ? day : dayTag(st) || 'now') + '.csv', csv(rows));
+  }
+  function exportResults(stIn, day) {
+    const st = stIn && stIn.rounds ? stIn : load(), rows = [['الجولة', 'عدد المصوّتين', 'الترتيب', 'رقم الخطر', 'الخطر', 'الأصوات', 'النتيجة']];
     st.rounds.filter(r => r.result).forEach(r => r.result.ranked.forEach((id, i) => rows.push([rName(r), r.result.voters, i + 1, id, BY[id].title, r.result.counts[id],
       r.result.winners.includes(id) ? 'فائز' : r.result.tied.includes(id) ? 'متعادل' : '—'])));
     rows.push([]); rows.push(['المخرجات النهائية']);
     [1, 2].forEach(s => st.groups[s].forEach((x, i) => rows.push(['المجموعة ' + ordF(s), '', i + 1, x.id, BY[x.id].title, x.votes, x.kind === 'runoff' ? 'بعد حسم' : ''])));
-    return download('نتائج-أولويات-المخاطر.csv', csv(rows));
+    return download('elm-risk-results-' + (typeof day === 'string' && day ? day : dayTag(st) || 'now') + '.csv', csv(rows));
   }
 
   /* ---------- نموذج العرض: حقائق فقط ---------- */
@@ -1015,7 +1157,11 @@ html.is-screen:not(.awake) body{cursor:none}
     };
   }
   const groupsOf = st => ({ 1: st.groups[1].map(x => ({ ...risk(x.id), votes: x.votes, viaRunoff: x.kind === 'runoff' })), 2: st.groups[2].map(x => ({ ...risk(x.id), votes: x.votes, viaRunoff: x.kind === 'runoff' })) });
-  const roundOf = r => ({ id: r.id, stage: r.stage, kind: r.kind, pick: r.pick, seats: r.seats, status: r.status, pool: r.pool.map(risk) });
+  // timer.endsAt بساعة هذا الجهاز (مصحّحة بفرق الخادم). العدّ نفسه يتولاه التصميم كل ثانية
+  const timerOf = r => ({ sec: r.timerSec || 0, auto: !!r.autoClose, endsAt: r.endsAt ? r.endsAt - (REMOTE ? skew : 0) : null, grace: GRACE });
+  const roundOf = r => ({ id: r.id, stage: r.stage, kind: r.kind, pick: r.pick, seats: r.seats, status: r.status, pool: r.pool.map(risk), timer: timerOf(r) });
+  const epochOf = st => (REMOTE ? (rst && rst.epoch) : st.epoch) || '';
+  const resultsUrl = () => { const e = epochOf(load()); return e ? location.href.split('#')[0] + '#results/' + e : ''; };
   const nextOf = st => { const r = cur(st); return (!st.done && r.status === 'ready') ? { kind: r.kind, stage: r.stage, count: r.pool.length, seats: r.seats, pick: r.pick, first: st.rounds.length === 1 } : null; };
   const progress = st => ({ stage: cur(st).stage, group1: st.groups[1].length, group2: st.groups[2].length, done: st.done, rounds: st.rounds.map(x => ({ stage: x.stage, kind: x.kind, status: x.status, size: x.pool.length, seats: x.seats })) });
 
@@ -1023,7 +1169,7 @@ html.is-screen:not(.awake) body{cursor:none}
     if (!me) return { route: 'p', state: 'join' };
     const r = cur(st), last = lastClosed(st);
     const base = { route: 'p', me, groups: groupsOf(st), progress: progress(st), allRisks: RISKS.map(x => risk(x.id)) };
-    if (st.done) return { ...base, state: 'final', results: last ? summary(last) : null };
+    if (st.done) return { ...base, state: 'final', results: last ? summary(last) : null, resultsUrl: resultsUrl() };
     if (r.status === 'open') {
       const mine = r.votes[me];
       return { ...base, state: mine ? 'voted' : 'open', round: roundOf(r), voters: nVoters(r), myVote: mine ? mine.ids : null };
@@ -1034,7 +1180,7 @@ html.is-screen:not(.awake) body{cursor:none}
   function vmS(st) {
     const r = cur(st), last = lastClosed(st);
     const base = { route: 'screen', joinUrl: location.href.split('#')[0], joined: nJoined(st), groups: groupsOf(st), progress: progress(st) };
-    if (st.done) return { ...base, state: 'final', results: last ? summary(last) : null };
+    if (st.done) return { ...base, state: 'final', results: last ? summary(last) : null, resultsUrl: resultsUrl() };
     if (r.status === 'open') return { ...base, state: 'open', round: roundOf(r), voters: nVoters(r) };
     if (last) return { ...base, state: 'results', results: summary(last), next: nextOf(st) };
     return { ...base, state: 'waiting', next: nextOf(st) };
@@ -1049,16 +1195,41 @@ html.is-screen:not(.awake) body{cursor:none}
       live: rank(r, c).map(id => ({ ...risk(id), votes: c[id] })),
       votes: Object.entries(r.votes).sort((a, b) => b[1].at - a[1].at).map(([email, v]) => ({ email, at: time(v.at), ids: v.ids })),
       notVoted: Object.keys(st.joined).filter(e => !r.votes[e]),
-      last: last ? summary(last) : null,
+      last: last ? summary(last) : null, resultsUrl: st.done ? resultsUrl() : '',
       history: st.rounds.filter(x => x.result).map(x => summary(x))
     };
+  }
+
+  /* ---------- رابط النتائج الدائم: #results/<رقم الدورة> (عام، بلا دخول، بلا أي بريد) ---------- */
+  let resC = { ep: null, d: null, at: 0, busy: false };
+  const resEp = () => (location.hash.match(/^#results\/(\d{6,20})$/) || [])[1] || '';
+  async function loadResults() {
+    const ep = resEp(); if (!ep || resC.busy) return;
+    if (resC.ep === ep && resC.d && (resC.d.done || resC.d.err) && Date.now() - resC.at < 60000) return;
+    resC.busy = true;
+    try {
+      const d = await api({ action: 'results', e: ep });
+      if (d && (d.ok || d.err === 'missing')) { resC = { ep, d, at: Date.now(), busy: false }; setOnline(true); }
+      else setOnline(false);
+    } finally { resC.busy = false; }
+    paint();
+  }
+  function vmR() {
+    const ep = resEp(), base = { route: 'results' };
+    let d = null;
+    if (!REMOTE) { const st = load(); d = ep && ep === st.epoch ? { ok: true, done: st.done, groups: st.groups, at: (lastClosed(st) || {}).closedAt || null } : { ok: false, err: 'missing' }; }
+    else d = resC.ep === ep ? resC.d : null;
+    if (!ep || (d && d.err === 'missing')) return { ...base, state: 'missing' };
+    if (!d) return { ...base, state: 'loading' };
+    const gs = { 1: (d.groups[1] || []).map(x => ({ ...risk(x.id), votes: x.votes, viaRunoff: x.kind === 'runoff' })), 2: (d.groups[2] || []).map(x => ({ ...risk(x.id), votes: x.votes, viaRunoff: x.kind === 'runoff' })) };
+    return { ...base, state: d.done ? 'ready' : 'pending', groups: gs, at: d.at || null };
   }
 
   /* ---------- رسم ---------- */
   let design = null, root = null, lastSig = null, lastVm = null;
   const seen = new Set((S.get(SEEN) || '').split(',').filter(Boolean));
-  const route = () => (location.hash === '#screen' ? 'screen' : location.hash === '#admin' ? 'admin' : 'p');
-  function compute() { const st = load(), rt = route(); const v = rt === 'screen' ? vmS(st) : rt === 'admin' ? vmA(st) : vmP(st); v.offline = !online; return v; }
+  const route = () => (location.hash === '#screen' ? 'screen' : location.hash === '#admin' ? 'admin' : location.hash.indexOf('#results') === 0 ? 'results' : 'p');
+  function compute() { const st = load(), rt = route(); const v = rt === 'screen' ? vmS(st) : rt === 'admin' ? vmA(st) : rt === 'results' ? vmR() : vmP(st); v.offline = !online; return v; }
   let building = false;
   function paint(force) {
     if (!design || building) return;
@@ -1331,15 +1502,15 @@ html.is-screen:not(.awake) body{cursor:none}
       document.addEventListener('submit', onSubmit);
       addEventListener('storage', e => { if (e.key === KEY) paint(); });
       if (bc) bc.onmessage = () => paint();
-      addEventListener('hashchange', () => paint(true));
-      setInterval(() => paint(), 1500);
+      addEventListener('hashchange', () => { paint(true); if (REMOTE && route() === 'results') sync(); });
+      setInterval(() => { autoTick(); paint(); }, 1500);
       if (REMOTE) {
         sync();
         // وتيرة المزامنة حسب الحاجة (90 جوالًا × ساعتين يجب أن يبقى ضمن حصة Supabase المجانية)
         // الطلب «بسيط» (text/plain) فلا يرسل المتصفح طلب OPTIONS قبله، فيتنصّف عدد الاستدعاءات
         let lastSync = 0;
         const every = () => {
-          const rt = route(); if (rt === 'screen') return 2000; if (rt === 'admin') return 2500;
+          const rt = route(); if (rt === 'screen') return 2000; if (rt === 'admin') return 2500; if (rt === 'results') return 20000;
           const st = load(), r = cur(st);
           if (!me) return 6000;                                  // قبل الدخول
           if (r && r.status === 'open' && !(r.votes && r.votes[me])) return 6000; // يختار الآن: يكفي أن يعرف الإغلاق
@@ -1380,6 +1551,31 @@ const I = {
   search: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>'
 };
 const dot = (cls = '') => '<span class="dot ' + cls + '" aria-hidden="true"></span>';
+/* المؤقت: عنصر واحد يُرسم مرة، والعدّ يحدّثه tick() كل ربع ثانية (data-keep: لا يمسحه الرسم الدوري) */
+const fmtLeft = (ms) => { const t = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+function clockHTML(t, up, cls, label) {
+  if (!t || !t.endsAt) return '';
+  const left = t.endsAt - Date.now(), isUp = left <= 0;
+  return '<div class="' + cls + (isUp ? ' up' : left <= 10000 ? ' low' : '') + '" data-k="clk-' + cls + '" data-keep data-ends="' + t.endsAt + '" data-up="' + E(up) + '">' +
+    (label ? '<span class="lab">' + E(label) + '</span>' : '') + '<b class="cv num" dir="ltr">' + fmtLeft(left) + '</b><span class="cu" role="status">' + (isUp ? E(up) : '') + '</span></div>';
+}
+function tick() {
+  document.querySelectorAll('[data-ends]').forEach(el => {
+    const left = +el.dataset.ends - Date.now(), up = left <= 0;
+    el.classList.toggle('up', up); el.classList.toggle('low', !up && left <= 10000);
+    const v = el.querySelector('.cv'); if (v) { const t = fmtLeft(left); if (v.textContent !== t) v.textContent = t; }
+    const u = el.querySelector('.cu'); if (u) { const w = up ? el.dataset.up : ''; if (u.textContent !== w) u.textContent = w; }
+  });
+}
+setInterval(tick, 250);
+const dateAr = (ms) => { try { return new Date(ms).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return new Date(ms).toISOString().slice(0, 10); } };
+/* حفظ رابط النتائج: مشاركة الجوال إن وُجدت، وإلا الحافظة، وإلا نعرض الرابط ليُنسخ يدويًا */
+function keepLink(url, key) {
+  const clip = () => (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => ui.set(key, { ok: 1 }), () => ui.set(key, { ok: 0 }));
+  if (navigator.share && matchMedia('(pointer:coarse)').matches)
+    return navigator.share({ title: C.share.title, url }).then(() => ui.set(key, null), e => { if (!e || e.name !== 'AbortError') return clip(); });
+  return clip();
+}
 
 /* ── الرسمة: ورقة النقاط (SVG من صنعنا) ──
    slots: خانات الورقة · filled: الباقية فيها · card: قصاصة خطر عليها نقطة وصلت من الورقة */
@@ -1511,6 +1707,7 @@ function vOpen(vm) {
       '<div class="tray navy" data-k="tray" role="dialog" aria-modal="true" aria-labelledby="rv-h"><div class="review">' +
       '<h2 tabindex="-1" id="rv-h">' + E(C.review.title(r.pick)) + '</h2>' +
       '<ol>' + chosen.map(x => '<li>' + dot() + '<span>' + E(x.title) + '</span></li>').join('') + '</ol>' +
+      clockHTML(r.timer, r.timer.auto ? C.timer.pUpAuto : C.timer.pUpAlert, 'clock', C.timer.left) +
       '<p class="final">' + E(C.review.final) + '</p>' + truth(C.review.truth) +
       '<p class="err" role="alert">' + (err ? I.info + '<span>' + E(err) + '</span>' : '') + '</p>' +
       '<div class="acts"><button class="btn ghost" type="button" data-act="unreview"' + (busy ? ' disabled' : '') + '>' + E(C.review.back) + '</button>' +
@@ -1518,6 +1715,7 @@ function vOpen(vm) {
       '</div></div>';
   } else {
     tray = '<div class="tray navy" data-k="tray" role="region" aria-label="' + E(C.open.sheet) + '">' +
+      clockHTML(r.timer, r.timer.auto ? C.timer.pUpAuto : C.timer.pUpAlert, 'clock', C.timer.left) +
       '<p class="tray-note" role="status">' + E(note) + '</p>' +
       '<div class="tray-row"><span class="dots" aria-hidden="true">' + cells + '</span>' +
       (left === 0 ? '<button class="btn go" type="button" data-test="go" data-primary data-act="review">' + E(C.open.go(r.pick)) + '</button>'
@@ -1585,12 +1783,30 @@ function tablesHTML(groups, light) {
     groups[s].map(x => '<li>' + dot() + '<span>' + E(x.title) + (x.viaRunoff ? '<small>' + E(C.final.viaRunoff) + '</small>' : '') + '</span><span class="v num">' + E(C.results.votes(x.votes)) + '</span></li>').join('') +
     '</ol></section>').join('') + '</div>';
 }
+function keepBox(url) {
+  if (!url) return '';
+  const k = ui.get('keep', null);
+  return '<div class="keep" data-k="keep"><button class="btn ghost" type="button" data-act="keep">' + E(C.share.save) + '</button>' +
+    '<p class="kmsg" role="status">' + (k && k.ok ? E(C.share.copied) : k && !k.ok ? E(C.share.manual) : '') + '</p>' +
+    (k && !k.ok ? '<p class="kurl" dir="ltr">' + E(url) + '</p>' : '') + '</div>';
+}
 function vFinal(vm) {
   return '<div class="pg">' +
     '<aside class="side navy">' + topbar() +
       '<h1 tabindex="-1">' + E(C.final.title) + '</h1><p class="lead">' + E(C.final.lead) + '</p>' + seats(vm.progress) +
+      keepBox(vm.resultsUrl) +
     '</aside>' +
     '<section class="main light">' + tablesHTML(vm.groups) + '</section></div>';
+}
+
+/* ═════════ رابط النتائج الدائم (#results/…) ═════════ */
+function vR(vm) {
+  const T = vm.state === 'ready' ? C.rpage.title : vm.state === 'pending' ? C.rpage.pendingTitle : vm.state === 'missing' ? C.rpage.missingTitle : C.rpage.loading;
+  const lead = vm.state === 'ready' ? (vm.at ? C.rpage.when(dateAr(vm.at)) : '') : vm.state === 'pending' ? C.rpage.pendingLead : vm.state === 'missing' ? C.rpage.missingLead : '';
+  const has = vm.groups && (vm.groups[1].length || vm.groups[2].length);
+  return '<div class="pg">' +
+    '<aside class="side navy">' + topbar() + '<h1 tabindex="-1">' + E(T) + '</h1>' + (lead ? '<p class="lead">' + E(lead) + '</p>' : '') + '</aside>' +
+    '<section class="main light">' + (has ? tablesHTML(vm.groups) : '') + '</section></div>';
 }
 
 /* ═════════ شاشة القاعة ═════════ */
@@ -1607,7 +1823,8 @@ function vS(vm) {
     '</div></div>';
   if (vm.state === 'final') return '<div class="scr fin">' +
     '<div class="scr-top"><span class="logo">' + RV.logo() + '</span><span>' + E(C.org) + '</span></div>' +
-    '<div class="scr-head"><div><h1>' + E(C.screen.finalTitle) + '</h1><p class="sub">' + E(C.screen.finalLead) + '</p></div></div>' +
+    '<div class="scr-head"><div><h1>' + E(C.screen.finalTitle) + '</h1><p class="sub">' + E(C.screen.finalLead) + '</p></div>' +
+      (vm.resultsUrl ? '<div class="mini-qr"><span>' + E(C.share.screen) + '</span><div class="qr" data-qr="' + E(vm.resultsUrl) + '" data-keep></div></div>' : '') + '</div>' +
     tablesHTML(vm.groups) + '</div>';
   // open / results: الجدار نفسه
   const isRes = vm.state === 'results', r = isRes ? vm.results : vm.round;
@@ -1627,7 +1844,8 @@ function vS(vm) {
     ? '<div><h1>' + E(C.results.title(r)) + '</h1><p class="sub">' + E(C.screen.resultsLine(r)) + '</p></div>' +
       '<div class="counter"><span class="big num">' + r.voters + '</span><span class="of">' + E(C.screen.resultsLead(r).replace(/^\d+\s*/, '')) + '</span></div>'
     : '<div><h1>' + E(C.screen.openTitle(r)) + '</h1><p class="sub">' + E(C.screen.openSub(r)) + '</p></div>' +
-      '<div class="counter"><span class="big num">' + vm.voters + '</span><span class="of">' + E(C.screen.of(vm.joined)) + '</span></div>';
+      '<div class="rhs">' + clockHTML(r.timer, C.timer.screenUp, 'sclock', C.timer.left) +
+      '<div class="counter"><span class="big num">' + vm.voters + '</span><span class="of">' + E(C.screen.of(vm.joined)) + '</span></div></div>';
   return '<div class="scr board" data-k="board" style="--sd:' + WD.d + 'px;--r:' + WD.r + '">' +
     '<div class="scr-head">' + head + '</div>' +
     '<div class="wallwrap" data-k="wallwrap"><ol class="wall on-paper" data-k="wall" style="--rows:' + n + '">' + wall + '</ol>' +
@@ -1670,18 +1888,36 @@ function vA(vm) {
       '<button class="btn text" type="button" data-act="alock">' + E(C.admin.lock) + '</button></div></header>';
   const msg = '<p class="msgline" role="status">' + E(ui.get('admMsg', '')) + '</p>';
   const exp = '<button class="btn line" type="button" data-act="xv">' + E(C.admin.exportVotes) + '</button><button class="btn line" type="button" data-act="xr">' + E(C.admin.exportResults2) + '</button>';
+  const DUR = [30, 60, 120, 180, 300];
+  const tm = vm.round && vm.round.timer;
+  const segBtn = (act, val, on, label) => '<button class="btn" type="button" data-act="' + act + '" data-v="' + val + '" aria-pressed="' + on + '">' + E(label) + '</button>';
+  const modeSeg = (t) => '<p class="tl" id="tm-m">' + E(C.timer.whenUp) + '</p><div class="seg" role="group" aria-labelledby="tm-m">' +
+    segBtn('tauto', 0, !t.auto, C.timer.alert) + segBtn('tauto', 1, t.auto, C.timer.auto) + '</div>' +
+    '<p class="tnote">' + E(t.auto ? C.timer.noteAuto : C.timer.noteAlert) + '</p>';
+  let tmr = '';
+  if (tm && vm.state === 'ready') {
+    tmr = '<div class="tmr" data-k="tmr"><p class="tl" id="tm-l">' + E(C.timer.label) + '</p><div class="seg" role="group" aria-labelledby="tm-l">' +
+      segBtn('tsec', 0, !tm.sec, C.timer.none) + DUR.map(d => segBtn('tsec', d, tm.sec === d, C.timer.dur(d))).join('') + '</div>' +
+      (tm.sec ? modeSeg(tm) : '') + '</div>';
+  } else if (tm && vm.state === 'open') {
+    tmr = '<div class="tmr" data-k="tmr">' + (tm.endsAt
+      ? clockHTML(tm, tm.auto ? C.timer.adminUpAuto : C.timer.adminUpAlert, 'aclock', C.timer.left) +
+        '<div class="row2"><button class="btn line" type="button" data-act="tadd">' + E(C.timer.add) + '</button><button class="btn line" type="button" data-act="tsec" data-v="0">' + E(C.timer.stop) + '</button></div>' + modeSeg(tm)
+      : '<p class="tl" id="tm-l">' + E(C.timer.start) + '</p><div class="seg" role="group" aria-labelledby="tm-l">' + DUR.map(d => segBtn('tsec', d, false, C.timer.dur(d))).join('') + '</div>' + modeSeg(tm)) + '</div>';
+  }
   let now = '';
   if (vm.state === 'ready') {
     now = '<section class="panel now"><div><h1 tabindex="-1">' + E(C.admin.readyTitle(vm.next)) + '</h1><p class="desc">' + E(C.admin.readyDesc(vm.next)) + '</p></div>' +
       '<div class="stat"><span>' + E(C.admin.joined(vm.joined)) + '</span></div>' +
-      '<div class="acts"><button class="btn go" type="button" data-primary data-act="aopen">' + E(C.admin.open) + '</button></div></section>';
+      '<div class="acts"><button class="btn go" type="button" data-primary data-act="aopen">' + E(C.admin.open) + '</button></div>' + tmr + '</section>';
   } else if (vm.state === 'open') {
     now = '<section class="panel now"><div><h1 tabindex="-1">' + E(C.admin.openTitle(vm.round)) + '</h1><p class="desc">' + E(C.screen.openSub(vm.round)) + '</p></div>' +
       '<div class="stat"><b class="num">' + E(C.admin.stat(vm.voters, vm.joined)) + '</b><span>' + E(C.admin.statLabel) + '</span></div>' +
-      '<div class="acts"><button class="btn go" type="button" data-primary data-act="aclose">' + E(C.admin.close) + '</button></div></section>';
+      '<div class="acts"><button class="btn go" type="button" data-primary data-act="aclose">' + E(C.admin.close) + '</button></div>' + tmr + '</section>';
   } else if (vm.state === 'done') {
     now = '<section class="panel now"><div><h1 tabindex="-1">' + E(C.admin.doneTitle) + '</h1><p class="desc">' + E(C.admin.doneDesc) + '</p></div><span></span>' +
-      '<div class="acts"><button class="btn go" type="button" data-primary data-act="xr">' + E(C.admin.exportResults) + '</button></div></section>';
+      '<div class="acts"><button class="btn go" type="button" data-primary data-act="xr">' + E(C.admin.exportResults) + '</button>' +
+      (vm.resultsUrl ? '<button class="btn line" type="button" data-act="alink">' + E(C.admin.copyLink) + '</button>' : '') + '</div></section>';
   }
   let body = '';
   if (vm.state === 'open') {
@@ -1724,7 +1960,17 @@ function vA(vm) {
       '<ol class="poster res light" style="margin-top:12px">' + resRows(L, [], innerWidth >= 960 ? 640 : innerWidth - 156) + '</ol></section>';
   }
   const hist = vm.history.length ? '<section class="panel"><h2>' + E(C.admin.history) + '</h2><div class="acts" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">' + exp + '</div></section>' : '';
-  return '<div class="adm">' + head + '<main class="adm-main">' + now + msg + body + last + hist + '</main></div>';
+  const ar = ui.get('arch', null);
+  const arch = '<section class="panel arch" data-k="arch"><h2>' + E(C.admin.archTitle) + '</h2><p class="anote">' + E(C.admin.archNote) + '</p>' +
+    (ar === null ? '<button class="btn line" type="button" data-act="aarch">' + E(C.admin.archShow) + '</button>'
+      : ar === 'loading' ? '<p class="anote" role="status">' + E(C.admin.archLoading) + '</p>'
+      : !ar.length ? '<p class="anote" role="status">' + E(C.admin.archNone) + '</p>'
+      : '<div class="alist">' + ar.map(a => '<div class="arow" data-k="a' + a.id + '"><p>' + E(C.admin.archRow(dateAr(a.at || a.archivedAt), a.joined)) + (a.done ? '' : '<small>' + E(C.admin.archPartial) + '</small>') + '</p>' +
+          '<div class="acts"><button class="btn line" type="button" data-act="axv" data-id="' + a.id + '">' + E(C.admin.exportVotes) + '</button>' +
+          '<button class="btn line" type="button" data-act="axr" data-id="' + a.id + '">' + E(C.admin.exportResults2) + '</button>' +
+          '<button class="btn line" type="button" data-act="alink" data-ep="' + E(a.epoch) + '">' + E(C.admin.copyLink) + '</button></div></div>').join('') + '</div>') +
+    '</section>';
+  return '<div class="adm">' + head + '<main class="adm-main">' + now + msg + body + last + hist + (RV.live ? arch : '') + '</main></div>';
 }
 
 /* ═════════ مطابقة العناصر بدل إعادة البناء (حتى تعمل الانتقالات) ═════════ */
@@ -1807,7 +2053,7 @@ function view(vm, meta) {
   if (vm.route === 'p' && meta.prev && meta.prev.state === 'open' && vm.state === 'voted') pendingPress = true;
   const org = vm.route === 'screen' && isOrg()
     ? '<a class="scr-org" data-k="scrorg" href="#admin">' + I.back + '<span>' + E(C.admin.title) + '</span></a>' : '';
-  return netLine(vm) + org + (vm.route === 'screen' ? vS(vm) : vm.route === 'admin' ? vA(vm) : vP(vm, meta));
+  return netLine(vm) + org + (vm.route === 'screen' ? vS(vm) : vm.route === 'admin' ? vA(vm) : vm.route === 'results' ? vR(vm) : vP(vm, meta));
 }
 const homeHref = () => location.pathname + location.search;
 // إعادة الإرسال تلقائيًا مرة واحدة لما يرجع الاتصال (مراجعة 6 ديسمبر)
@@ -1870,6 +2116,7 @@ function afterAct(ok, done) {
   if (ok !== false) { ui.set('admMsg', ''); return; }
   Promise.resolve(RV.refresh && RV.refresh()).then(() => ui.set('admMsg', done(RV._.load()) ? '' : C.admin.actFail));
 }
+if (RV.ui.get('arch') === 'loading') RV.ui.all().arch = null; // تحميل انقطع بتحديث الصفحة
 RV.init({
   // ربط شريط «نموذج أولي» بحالة الاختيار والمراجعة في هذا الاتجاه (معاينة فقط)
   preview: { pick: (r, ids) => RV.ui.set(selKey(r), ids), review: (r) => RV.ui.set('review', r.id) },
@@ -1958,6 +2205,18 @@ RV.init({
     xv() { RV.admin.exportVotes().then(() => ui.set('admMsg', C.admin.exported)); },
     xr() { RV.admin.exportResults().then(() => ui.set('admMsg', C.admin.exported)); },
     alock() { RV.admin.logout(); },
+    // المؤقت: المنظّم يحدد طبيعة الجولة (المدة، وهل تُغلق وحدها)
+    tsec(el) { Promise.resolve(RV.admin.timer({ sec: +el.dataset.v })).then(ok => afterAct(ok, () => true)); },
+    tauto(el) { Promise.resolve(RV.admin.timer({ auto: el.dataset.v === '1' })).then(ok => afterAct(ok, () => true)); },
+    tadd() { Promise.resolve(RV.admin.timer({ add: 60 })).then(ok => afterAct(ok, () => true)); },
+    keep() { const u = RV.admin.resultsUrl(); if (u) keepLink(u, 'keep'); },
+    alink(el) {
+      const u = el.dataset.ep ? location.href.split('#')[0] + '#results/' + el.dataset.ep : RV.admin.resultsUrl(); if (!u) return;
+      (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => ui.set('admMsg', C.admin.linkCopied), () => ui.set('admMsg', u));
+    },
+    aarch() { ui.set('arch', 'loading'); RV.admin.archives().then(l => { if (l) ui.set('arch', l); else { ui.all().arch = null; ui.set('admMsg', C.admin.actFail); } }); },
+    axv(el) { RV.admin.exportArchive(+el.dataset.id, 'votes').then(r => ui.set('admMsg', r && r.ok ? C.admin.exported : C.admin.actFail)); },
+    axr(el) { RV.admin.exportArchive(+el.dataset.id, 'results').then(r => ui.set('admMsg', r && r.ok ? C.admin.exported : C.admin.actFail)); },
     apriv() { ui.set('admShow', !ui.get('admShow', false)); },
     atitles() { ui.set('admTitles', !ui.get('admTitles', false)); },
     home(el, e) { // رجوع إلى صفحة الدخول في السجل نفسه (بلا إعادة تحميل)
