@@ -138,6 +138,8 @@ footer{border-top:1px solid var(--line);padding:18px 0;font-size:13.5px;color:va
 @font-face{font-family:"Guil";src:local("Geeza Pro"),local("Arial"),local("Tahoma"),local("Segoe UI"),local("DejaVu Sans");unicode-range:U+00AB,U+00BB}
 .savenote{margin:14px 0 0;font-size:13.5px;color:var(--muted)}
 .btn[disabled]{opacity:.6;cursor:progress}
+#h-thanks:focus{outline:none}
+.mail{color:inherit;font-weight:700;text-decoration:none}
 </style>
 </head>
 <body>
@@ -189,7 +191,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;font-size:13.5px;color:va
   <div class="wrap">
     <div class="seal" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <h2 id="h-thanks" tabindex="-1">وصل تحديك، شكرًا لك</h2>
-    <p>يراجع فريق الابتكار التحدي، ويتواصل معك على <span class="mail" id="sentTo"></span> لاستكمال التفاصيل وصياغة التحدي.</p>
+    <p>يراجع فريق الابتكار التحدي، ويتواصل معك لاستكمال التفاصيل وصياغة التحدي.<br>لأي استفسار: <a class="mail" href="mailto:nadealotaibi@elm.sa" dir="ltr">nadealotaibi@elm.sa</a></p>
     <button class="btn ghost" id="again" type="button">أضف تحديًا آخر</button>
   </div>
 </section>
@@ -257,7 +259,6 @@ footer{border-top:1px solid var(--line);padding:18px 0;font-size:13.5px;color:va
         if (!r.ok) throw new Error('HTTP ' + r.status);
       }catch(err){ return fail('تعذّر الإرسال. تحقق من اتصالك وحاول مرة أخرى.'); }
       btn.disabled = false; btn.textContent = 'أرسل التحدي';
-      $('sentTo').textContent = em;
       $('form').hidden = true; $('thanks').hidden = false;
       $('h-thanks').focus(); window.scrollTo(0, $('thanks').offsetTop - 20);
     })();
