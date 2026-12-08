@@ -491,6 +491,8 @@ body.nocursor { cursor: none; }
 #tp input { background: #fff; text-align: center; cursor: text; direction: ltr; }
 #tp button.pri { background: #0b1b45; color: #fff; border-color: #0b1b45; font-weight: 700; }
 #tp .ft { margin-top: 12px; font-size: 12px; color: rgba(11,27,69,.6); line-height: 1.5; }
+.grp .pbk { position: absolute; inset: 0; width: 1920px; height: 1080px; border: 0; z-index: 6; opacity: 0; transition: opacity 1.4s ease; pointer-events: none; }
+.grp .pbk.on { opacity: 1; }
 </style>
 </head>
 <body>
@@ -1866,6 +1868,103 @@ function showWinner(fwd, f) {
    The countdown starts when 24 is shown (2:00 → 0:00, once per second against the clock, so it never drifts or jumps),
    holds at 00:00, and restarts from 02:00 whenever 24 is entered again. Hooks outside: INTRO_N (24), one line in showIntro(). */
 const GROUP = {title: "الصورة الجماعية", secs: 120, bg: "p55.webp"};
+/* photo backdrop «مبتكر/ة روّاد الابتكار» (design A «خط اليد», chosen by Nader 8 Dec 2026): when the group-photo countdown
+   reaches 00:00 it fades in over frame 24 and stays. A static snapshot of designs/A, shown in an iframe so its classes and
+   SVG filter ids never meet the show's; the iframe gets the show's own Elm @font-face rules, so no extra font bytes. */
+const PBK = `<style>
+:root{--navy:#0B1B45;--panel:#16295F;--purple:#763CBC;--orange:#FF5D36;--tint:#BDC9E9;--paper:#F9F7F2;--elm:#00A1E0}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--navy)}
+body{font-family:"Elm",sans-serif;color:var(--paper);position:relative;-webkit-font-smoothing:antialiased}
+
+/* background */
+.bg{position:absolute;inset:0;
+  background:
+    radial-gradient(1000px 440px at 50% 20%, rgba(118,60,188,.30), transparent 70%),
+    radial-gradient(1400px 700px at 50% 118%, rgba(118,60,188,.85), transparent 70%),
+    radial-gradient(520px 640px at -4% 82%, rgba(0,161,224,.22), transparent 70%),
+    radial-gradient(520px 640px at 104% 82%, rgba(255,93,54,.14), transparent 70%),
+    linear-gradient(180deg,#0B1B45 0%,#12235A 38%,#2A2370 70%,#3E2A86 100%);}
+.grain{position:absolute;inset:0;opacity:.09;mix-blend-mode:overlay}
+.grid{position:absolute;inset:0;opacity:.05;
+  background-image:radial-gradient(circle, var(--tint) 1.3px, transparent 1.6px);background-size:48px 48px;
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 40%,transparent 62%);mask-image:linear-gradient(180deg,#000 0%,#000 40%,transparent 62%)}
+
+/* top bar */
+.brand{position:absolute;right:80px;bottom:64px;display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+.logo{width:150px}
+.logo.top{position:absolute;top:64px;right:80px;width:140px}
+.slogan{font-size:30px;font-weight:500;color:var(--tint);white-space:nowrap}
+.logo svg{width:100%;height:auto;display:block}
+.event{position:absolute;top:64px;left:80px;font-size:28px;font-weight:500;color:var(--tint);display:flex;align-items:center;gap:14px}
+.event i{width:11px;height:11px;border-radius:50%;background:var(--orange);display:inline-block}
+
+/* title */
+.title-wrap{position:absolute;top:96px;left:0;right:0;text-align:center}
+.title{font-size:140px;font-weight:700;line-height:1.12;color:var(--paper);display:inline-block}
+.title .sl{color:var(--tint);font-weight:500}
+
+/* traits: marker-written */
+.trait{position:absolute;transform:translateX(-50%);white-space:nowrap;font-size:50px;font-weight:500;line-height:1.3;
+  color:var(--paper);-webkit-text-stroke:1.6px var(--paper);paint-order:stroke fill;filter:url(#marker);
+  padding:0 8px 10px}
+.trait .w{display:inline-block}
+.trait .ul{position:absolute;left:0;bottom:-2px;width:100%;height:18px;overflow:visible}
+.trait .ul path{fill:none;stroke:var(--elm);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+
+svg.ink{position:absolute;inset:0;width:1920px;height:1080px;overflow:visible;pointer-events:none}
+.stroke{fill:none;stroke:var(--paper);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.stroke.or{stroke:var(--orange)}
+.stroke.tn{stroke:var(--tint)}
+</style>
+<div class="bg"></div>
+<svg class="grain" width="1920" height="1080"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"></feTurbulence></filter><rect width="100%" height="100%" filter="url(#n)"></rect></svg>
+<div class="grid"></div>
+
+<svg width="0" height="0" style="position:absolute">
+  <!-- marker: soft wobble of the whole glyph + fine rough edge -->
+  <filter id="marker" x="-4%" y="-20%" width="108%" height="140%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="7" result="t1"></feTurbulence>
+    <feDisplacementMap in="SourceGraphic" in2="t1" scale="3.2" xChannelSelector="R" yChannelSelector="G" result="d1"></feDisplacementMap>
+    <feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="1" seed="3" result="t2"></feTurbulence>
+    <feDisplacementMap in="d1" in2="t2" scale="1.8" xChannelSelector="R" yChannelSelector="G" result="d2"></feDisplacementMap>
+    <feGaussianBlur in="d2" stdDeviation=".35"></feGaussianBlur>
+  </filter>
+  <filter id="wob" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="9" result="t"></feTurbulence>
+    <feDisplacementMap in="SourceGraphic" in2="t" scale="5" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+  </filter>
+</svg>
+
+<div class="logo top"><svg class="elm-logo" viewBox="0 0 234.31 92.37" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M170.01 92.37 178.54 92.37 178.54 50.71 170.01 55.63 170.01 92.37Z" fill="#FFFFFF"></path><path d="M150.04 60.69 140.65 60.69C134.33 60.69 129.2 65.82 129.2 72.14L129.2 80.92C129.2 87.24 134.33 92.37 140.65 92.37L161.48 92.37 161.48 84.83 140.01 84.83C138.75 84.83 137.72 83.8 137.72 82.54L137.72 80.06 161.48 80.06 161.48 72.13C161.48 65.81 156.35 60.68 150.03 60.68M152.97 74.26 137.74 74.26 137.74 70.51C137.74 69.25 138.76 68.22 140.03 68.22L150.69 68.22C151.95 68.22 152.98 69.25 152.98 70.51L152.98 74.26Z" fill="#FFFFFF"></path><path d="M222.86 60.69 215.76 60.69 210.97 63.46C208.97 61.74 206.36 60.69 203.51 60.69L194.81 60.69C194.81 60.69 187.08 60.69 187.08 60.69L187.08 92.37 195.6 92.37 195.6 68.23 195.6 68.23C195.6 68.23 200.29 68.23 200.29 68.23L204.13 68.23C205.39 68.23 206.42 69.26 206.42 70.52L206.42 92.37 214.95 92.37 214.95 72.14C214.95 70.77 214.71 69.45 214.26 68.23L223.49 68.23C224.75 68.23 225.78 69.25 225.78 70.52L225.78 92.37 234.3 92.37 234.3 72.14C234.3 65.82 229.17 60.69 222.85 60.69" fill="#FFFFFF"></path><path d="M212.66 38.7 212.66 26.49C212.66 25.23 213.68 24.2 214.95 24.2L225.79 24.2 225.79 16.66 215.59 16.66C209.27 16.66 204.14 21.79 204.14 28.11L204.14 38.7 197.89 38.7C196.63 38.7 195.6 37.67 195.6 36.41L195.6 4.58 187.08 9.5 187.08 34.79C187.08 36.16 187.32 37.47 187.76 38.69L178.54 38.69 178.54 16.65 162.08 16.65C155.76 16.65 150.63 21.78 150.63 28.1L150.63 38.69 133 38.69 128.64 46.23 186.28 46.23 191.07 43.46C193.07 45.18 195.68 46.23 198.53 46.23L234.32 46.23 234.32 38.69 212.67 38.69ZM159.15 38.69 159.15 26.49C159.15 25.23 160.18 24.2 161.44 24.2L170.01 24.2 170.01 38.69 159.15 38.69Z" fill="#FFFFFF"></path><path d="M48.01 73.91 48.01 55.37 64.07 64.68 64.07 83.14 48.01 73.91Z" fill="#FFFFFF"></path><path d="M48.01 36.92 64.07 27.69 64.07 46.15 48.01 55.37 48.01 36.92Z" fill="#FFFFFF"></path><path d="M80.13 18.46 64.07 27.69 64.07 9.23 80.13 0 80.13 18.46Z" fill="#FFFFFF"></path><path d="M15.98 36.92 32.03 27.69 32.03 46.15 15.98 55.37 15.98 36.92Z" fill="#FFFFFF"></path><path d="M32.03 46.14 32.03 27.69 48.01 36.92 48.01 55.37 32.03 46.14Z" fill="#FFFFFF"></path><path d="M96.1 46.14 96.1 27.69 112.16 36.92 112.16 55.37 96.1 46.14Z" fill="#FFFFFF"></path><path d="M0 83.14 15.98 73.91 32.03 83.14 15.98 92.37 0 83.14Z" fill="#FFFFFF"></path><path d="M32.03 83.14 48.01 73.91 64.07 83.14 48.01 92.37 32.03 83.14Z" fill="#FFFFFF"></path><path d="M48.01 55.37 64.07 46.14 80.05 55.37 64.07 64.68 48.01 55.37Z" fill="#FFFFFF"></path><path d="M80.05 55.37 96.1 46.14 112.16 55.37 96.1 64.68 80.05 55.37Z" fill="#FFFFFF"></path></svg></div>
+<div class="brand"><div class="slogan">علم تصنع المبتكرين لتسهل حياة الناس</div></div>
+
+<div class="title-wrap"><div class="title" id="title">مبتكر<span class="sl">/ة</span> روّاد الابتكار</div></div>
+
+<!-- traits: two arcs, left and right of the single person in the centre; every arrow lands on them -->
+<div class="trait" data-edge="1400" data-y="360" data-r="-2.2" data-side="1" data-tx="1040" data-ty="622" data-kind="s" style="left: 1400px; top: 360px; transform: translateX(0px) rotate(-2.2deg);"><span class="w" style="transform:translateY(-0.8px) rotate(-0.68deg)">يسأل</span> <span class="w" style="transform:translateY(2.2px) rotate(-0.28deg)">الأسئلة</span> <span class="w" style="transform:translateY(0.8px) rotate(-0.59deg)">الصعبة</span><svg class="ul" viewBox="0 0 400 22" preserveAspectRatio="none"><path d="M6 11.3 C90 8.7 150 8.4 210 8.9 C280 11.3 330 10.1 394 8.3"></path></svg></div>
+<div class="trait" data-edge="1360" data-y="560" data-r="1.6" data-side="1" data-tx="1060" data-ty="704" data-kind="loop" style="left: 1360px; top: 560px; transform: translateX(0px) rotate(1.6deg);"><span class="w" style="transform:translateY(0.7px) rotate(0.48deg)">يجرّب</span> <span class="w" style="transform:translateY(-2.4px) rotate(0.96deg)">كثيرًا</span><svg class="ul" viewBox="0 0 400 22" preserveAspectRatio="none"><path d="M6 10.2 C90 10.8 150 7.3 210 7.7 C280 8.1 330 10.7 394 9.6"></path></svg></div>
+<div class="trait" data-edge="1400" data-y="760" data-r="-1.8" data-side="1" data-tx="1180" data-ty="818" data-kind="up" style="left: 1400px; top: 760px; transform: translateX(0px) rotate(-1.8deg);"><span class="w" style="transform:translateY(1.5px) rotate(-0.37deg)">ما</span> <span class="w" style="transform:translateY(-0.9px) rotate(0.54deg)">يخاف</span> <span class="w" style="transform:translateY(-2.0px) rotate(0.55deg)">من</span> <span class="w" style="transform:translateY(0.0px) rotate(0.06deg)">الفشل</span><svg class="ul" viewBox="0 0 400 22" preserveAspectRatio="none"><path d="M6 7.9 C90 9.3 150 6.6 210 8.4 C280 8.1 330 6.6 394 8.8"></path></svg></div>
+<div class="trait" data-edge="520" data-y="360" data-r="2.2" data-side="-1" data-tx="880" data-ty="622" data-kind="wave" style="left: 520px; top: 360px; transform: translateX(-100%) rotate(2.2deg);"><span class="w" style="transform:translateY(-1.6px) rotate(1.05deg)">يتعامل</span> <span class="w" style="transform:translateY(2.1px) rotate(0.13deg)">مع</span> <span class="w" style="transform:translateY(-1.6px) rotate(-0.78deg)">الغموض</span><svg class="ul" viewBox="0 0 400 22" preserveAspectRatio="none"><path d="M6 10.9 C90 7.4 150 9.8 210 9.3 C280 8.1 330 10.4 394 6.6"></path></svg></div>
+<div class="trait" data-edge="560" data-y="560" data-r="-1.6" data-side="-1" data-tx="860" data-ty="704" data-kind="c" style="left: 560px; top: 560px; transform: translateX(-100%) rotate(-1.6deg);"><span class="w" style="transform:translateY(-2.2px) rotate(1.07deg)">يحوّل</span> <span class="w" style="transform:translateY(0.9px) rotate(0.73deg)">الفكرة</span> <span class="w" style="transform:translateY(0.4px) rotate(1.06deg)">إلى</span> <span class="w" style="transform:translateY(2.3px) rotate(-0.92deg)">نموذج</span><svg class="ul" viewBox="0 0 400 22" preserveAspectRatio="none"><path d="M6 7.6 C90 11.2 150 11.2 210 11.3 C280 7.3 330 9.0 394 9.2"></path></svg></div>
+<div class="trait" data-edge="520" data-y="760" data-r="1.8" data-side="-1" data-tx="740" data-ty="818" data-kind="up" style="left: 520px; top: 760px; transform: translateX(-100%) rotate(1.8deg);"><span class="w" style="transform:translateY(-2.2px) rotate(-0.75deg)">إنسان</span> <span class="w" style="transform:translateY(-0.5px) rotate(-1.14deg)">ويتعلّم</span> <span class="w" style="transform:translateY(-0.4px) rotate(1.11deg)">ممن</span> <span class="w" style="transform:translateY(-0.0px) rotate(0.33deg)">حوله</span><svg class="ul" viewBox="0 0 400 22" preserveAspectRatio="none"><path d="M6 9.6 C90 10.9 150 7.7 210 10.6 C280 9.5 330 9.7 394 11.2"></path></svg></div>
+
+<svg class="ink" viewBox="0 0 1920 1080"><g id="strokes" filter="url(#wob)"><path d="M1382.681640625 408.0084814453125 C1292.681640625 378.0084814453125 1150 472 1040 622" class="stroke "></path><path d="M1044.9 592.4 L1040.0 622.0 L1065.2 612.3" class="stroke "></path><path d="M1342.98974609375 607.1292822265625 C1328.4 612.1 1276.9 625.7 1255.6 637.0 C1234.4 648.4 1228.0 673.0 1215.6 675.0 C1203.3 677.0 1182.6 659.7 1181.6 649.0 C1180.6 638.4 1200.6 610.7 1209.6 611.0 C1218.6 611.4 1246.3 638.7 1235.6 651.0 C1225.0 663.4 1174.9 676.2 1145.6 685.0 C1116.4 693.9 1074.3 700.8 1060.0 704.0" class="stroke "></path><path d="M1083.4 685.2 L1060.0 704.0 L1085.2 713.6" class="stroke "></path><path d="M1382.8961181640625 807.62734375 C1282.8961181640625 813.62734375 1250 868 1180 818" class="stroke "></path><path d="M1209.9 820.5 L1180.0 818.0 L1191.7 842.3" class="stroke "></path><path d="M537.3228912353516 407.9519091796875 C544.5 411.8 565.9 427.6 580.2 431.0 C594.4 434.4 608.7 429.3 623.0 428.3 C637.3 427.2 651.5 420.7 665.8 424.6 C680.1 428.4 694.4 439.0 708.7 451.4 C722.9 463.7 737.2 484.0 751.5 498.4 C765.8 512.9 780.1 526.1 794.3 538.0 C808.6 550.0 822.9 556.2 837.2 570.2 C851.4 584.2 872.9 613.4 880.0 622.0" class="stroke "></path><path d="M852.7 609.6 L880.0 622.0 L877.2 595.1" class="stroke "></path><path d="M576.974365234375 607.74552734375 C646.974365234375 627.74552734375 780 694 860 704" class="stroke "></path><path d="M831.5 713.3 L860.0 704.0 L839.8 686.1" class="stroke "></path><path d="M537.0831909179688 807.942490234375 C637.0831909179688 813.942490234375 670 868 740 818" class="stroke "></path><path d="M724.9 843.9 L740.0 818.0 L713.0 818.1" class="stroke "></path><path d="M1398.578125 246.796875 C1204.578125 254.796875 935.421875 242.796875 775.421875 249.796875 C665.421875 254.796875 575.421875 246.796875 525.421875 251.796875" class="stroke or" style="stroke-width: 8;"></path><path d="M1437.5 121.9 L1472.1 85.9" class="stroke or" style="stroke-width: 7;"></path><path d="M1438.6 161.9 L1482.6 161.9" class="stroke or" style="stroke-width: 7;"></path><path d="M1437.5 201.9 L1472.1 237.9" class="stroke or" style="stroke-width: 7;"></path><path d="M30 640 l0.5 0.5" class="stroke tn" style="stroke-width: 9; opacity: 0.35;"></path><path d="M26 720 l0.5 0.5" class="stroke tn" style="stroke-width: 9; opacity: 0.35;"></path><path d="M34 800 l0.5 0.5" class="stroke tn" style="stroke-width: 9; opacity: 0.35;"></path><path d="M28 880 l0.5 0.5" class="stroke tn" style="stroke-width: 9; opacity: 0.35;"></path><path d="M1890 640 l0.5 0.5" class="stroke tn" style="stroke-width: 9; opacity: 0.35;"></path><path d="M1894 720 l0.5 0.5" class="stroke tn" style="stroke-width: 9; opacity: 0.35;"></path><path d="M1886 800 l0.5 0.5" class="stroke tn" style="stroke-width: 9; opacity: 0.35;"></path><path d="M1892 880 l0.5 0.5" class="stroke tn" style="stroke-width: 9; opacity: 0.35;"></path></g></svg>
+
+
+
+
+`;
+function showPbk(sec) {
+  if (sec.querySelector(".pbk")) return;
+  let fonts = "";
+  for (const sh of document.styleSheets) { try { for (const r of sh.cssRules) if (r.type === CSSRule.FONT_FACE_RULE) fonts += r.cssText; } catch (e) {} }
+  const f = document.createElement("iframe");
+  f.className = "pbk"; f.setAttribute("aria-label", "خلفية التصوير: مبتكر/ة روّاد الابتكار"); f.tabIndex = -1;
+  f.srcdoc = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>${fonts}</style></head><body>${PBK}</body></html>`;
+  f.onload = () => { const d = f.contentDocument; (d && d.fonts ? d.fonts.ready : Promise.resolve()).then(() => f.classList.add("on")); };
+  sec.appendChild(f);
+}
 const mmss = s => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 function showGroup(fwd = true) {
   clear(); const tok = ++sTok, olds = [...stage.children];
@@ -1883,6 +1982,7 @@ function showGroup(fwd = true) {
     const left = Math.max(0, GROUP.secs - Math.floor((Date.now() - t0) / 1000));
     v.textContent = mmss(left);
     if (left > 0) at(1000 - ((Date.now() - t0) % 1000) + 5, tick);
+    else at(1500, () => { if (tok === sTok) showPbk(sec); });   // 00:00 → the photo backdrop
   };
   at(1000, tick);
   const moving = fwd && !RM.matches && !STATIC;
