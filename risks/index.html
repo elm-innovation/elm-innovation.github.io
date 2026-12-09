@@ -202,6 +202,10 @@ body[data-state=open] .main{padding-bottom:calc(var(--tray) + 40px + var(--safe-
 .table li .dot{--d:18px;margin-top:4px}
 .table li .v{margin-inline-start:auto;font-size:14px;color:var(--ink-2);font-weight:400;white-space:nowrap;padding-top:2px}
 .table li small{display:block;font-size:13px;color:var(--ink-2);font-weight:400}
+/* رقم الخطر كما في الورقة (9 ديسمبر): ثابت في كل مكان، لا يتغير بالترتيب */
+.pn{font-weight:700;margin-inline-end:2px}
+.hit .pn{color:var(--ink-2)}
+.res .rk{font-weight:700;color:var(--ink-2)}
 
 .who{margin-top:14px;font-size:14px;color:var(--on-2);display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap}
 .who bdi{color:var(--on);font-weight:500;overflow-wrap:anywhere}
@@ -256,7 +260,7 @@ html.is-screen{font-size:min(.8333vw,1.4815vh);background:var(--navy);scroll-pad
 .w{display:grid;grid-template-columns:var(--rkw) minmax(0,1fr) var(--sw) var(--vw);gap:var(--gp);align-items:center;flex:1 1 0;padding-block:var(--pb,.1rem);max-height:5.6rem;border-top:1px solid var(--line);position:relative}
 .w:first-child{border-top:0}
 .w>*{line-height:1.3;min-width:0}
-.w .rk{font-size:1.6rem;line-height:1;color:var(--ink-3);text-align:center}
+.w .rk{font-size:1.6rem;line-height:1;color:var(--ink-2);font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
 .w .t{position:relative;z-index:1;font-size:1.625rem;line-height:1.35;font-weight:500;text-wrap:balance}
 .w .s{display:flex;align-items:center;gap:calc(var(--sd,1.1rem) * .7);flex-wrap:nowrap;overflow:hidden;line-height:1}
 .w .s .dot{--d:var(--sd,1.1rem);box-shadow:inset 0 -.12rem 0 rgba(5,29,73,.16)}
@@ -867,7 +871,15 @@ html.is-screen:not(.awake) body{cursor:none}
       archLoading: 'جارٍ التحميل…',
       archNone: 'لا توجد ورش سابقة محفوظة.',
       archRow: (d, n) => d + ' · دخل ' + count(n, 'person'),
-      archPartial: 'لم تكتمل'
+      archPartial: 'لم تكتمل',
+      // مسح الإجابات والبدء من جديد (ux-araby 9 ديسمبر)
+      resetTitle: 'البدء من جديد',
+      resetNote: 'يمسح كل الأصوات والنتائج ويعيد الورشة إلى الجولة الأولى. تُحفظ الورشة الحالية في «الورش السابقة» قبل المسح.',
+      resetBtn: 'امسح الإجابات وابدأ من جديد',
+      resetAsk: 'مسح كل الإجابات والبدء من الجولة الأولى؟ تُحفظ الورشة الحالية في «الورش السابقة»، وتعود جوالات الحضور إلى الجولة الأولى وحدها.',
+      resetOk: 'امسح وابدأ من جديد',
+      resetNo: 'تراجع',
+      resetDone: 'بدأت الورشة من جديد. الجولة الأولى جاهزة ولم تُفتح.'
     }
   };
 })(window);
@@ -1027,7 +1039,7 @@ html.is-screen:not(.awake) body{cursor:none}
         rst = d;
         // ورشة جديدة (المنظّم صفّر البيانات): ننسى اختيارات أمس المحفوظة على الجهاز، ونبقي البريد
         const EP = NS + 'epoch', prevEp = L.get(EP);
-        if (d.epoch && prevEp && prevEp !== d.epoch) { uiState = {}; S.set(UI, '{}'); S.del(SEEN); seen.clear(); }
+        if (d.epoch && prevEp && prevEp !== d.epoch) { const keep = uiState.admMsg; uiState = keep ? { admMsg: keep } : {}; S.set(UI, JSON.stringify(uiState)); S.del(SEEN); seen.clear(); }
         if (d.epoch) L.set(EP, d.epoch);
         // المشارك محفوظ بريده على جهازه لكن الخادم لا يعرفه (تصفير، أو ضاع طلب الدخول): نسجّله من جديد بصمت
         if (me && d.meJoined === false && route() === 'p' && Date.now() - lastRejoin > 8000) { lastRejoin = Date.now(); api({ action: 'join', email: me }).then(r => { if (r && r.ok) sync(); }); }
@@ -1088,6 +1100,11 @@ html.is-screen:not(.awake) body{cursor:none}
         if (o.add !== undefined) { if (r.status !== 'open' || !r.endsAt) return false; r.endsAt = Math.max(r.endsAt, at) + o.add * 1000; }
         if (o.auto !== undefined) r.autoClose = !!o.auto;
       });
+    },
+    // مسح الإجابات والبدء من جديد: تُؤرشف الورشة الحالية أولًا (في النسخة الحية)، والمنظّم يبقى داخل اللوحة
+    reset() {
+      if (REMOTE) return remoteAdmin('reset');
+      L.set(KEY, JSON.stringify(fresh())); uiState = {}; S.set(UI, '{}'); S.del(SEEN); seen.clear(); try { bc && bc.postMessage('x'); } catch (e) {} paint(true); return true;
     },
     // الورش السابقة (يحفظها التصفير): قائمة، وتنزيل أصواتها ونتائجها بنفس ملفات اليوم
     archives() { if (!REMOTE) return Promise.resolve([]); return api({ action: 'archives', s: S.get(SESS) || L.get(SESS) }).then(r => (r && r.ok ? r.list : null)); },
@@ -1684,7 +1701,8 @@ function vWait(vm) {
       readList(vm.allRisks, ui.get('more', []), true) +
     '</section></div>';
 }
-const who = (vm) => '<p class="who"><span>' + E(C.wait.signedAs) + '</span> <bdi dir="ltr">' + E(vm.me) + '</bdi><button class="btn text" type="button" data-act="logout">' + E(C.wait.notMe) + '</button></p>';
+// 9 ديسمبر (طلب نادر): حُذف زر «ليس بريدي». يبقى البريد ظاهرًا ليتأكد منه المشارك
+const who = (vm) => '<p class="who"><span>' + E(C.wait.signedAs) + '</span> <bdi dir="ltr">' + E(vm.me) + '</bdi></p>';
 const selKey = (r) => 'sel:' + r.id;
 function vOpen(vm) {
   const r = vm.round, sel = ui.get(selKey(r), []).filter(id => r.pool.some(x => x.id === id)), left = r.pick - sel.length;
@@ -1693,7 +1711,7 @@ function vOpen(vm) {
     const on = sel.includes(x.id), open = openIds.includes(x.id);
     return '<li data-k="o' + x.id + '"><div class="row">' +
       '<button class="hit" type="button" data-test="risk" data-act="pick" data-id="' + x.id + '" aria-pressed="' + on + '">' +
-        '<span class="slot">' + dot() + '</span><span class="t">' + E(x.title) + '</span><span class="vh">' + E(on ? C.open.slotMine : C.open.slotEmpty) + '</span></button>' +
+        '<span class="slot">' + dot() + '</span><span class="t"><b class="pn num">' + x.id + '.</b> ' + E(x.title) + '</span><span class="vh">' + E(on ? C.open.slotMine : C.open.slotEmpty) + '</span></button>' +
       '<button class="more" type="button" data-act="more" data-id="' + x.id + '" aria-expanded="' + open + '" aria-controls="d' + x.id + '" aria-label="' + E(open ? C.open.detailsHide : C.open.details) + '">' + I.chev + '</button></div>' +
       (open ? '<p class="desc" id="d' + x.id + '">' + E(x.desc) + '</p>' : '') + '</li>';
   }).join('');
@@ -1706,7 +1724,7 @@ function vOpen(vm) {
     tray = '<button class="scrim" type="button" data-act="unreview" aria-label="' + E(C.review.back) + '" tabindex="-1"></button>' +
       '<div class="tray navy" data-k="tray" role="dialog" aria-modal="true" aria-labelledby="rv-h"><div class="review">' +
       '<h2 tabindex="-1" id="rv-h">' + E(C.review.title(r.pick)) + '</h2>' +
-      '<ol>' + chosen.map(x => '<li>' + dot() + '<span>' + E(x.title) + '</span></li>').join('') + '</ol>' +
+      '<ol>' + chosen.map(x => '<li>' + dot() + '<span><b class="pn num">' + x.id + '.</b> ' + E(x.title) + '</span></li>').join('') + '</ol>' +
       clockHTML(r.timer, r.timer.auto ? C.timer.pUpAuto : C.timer.pUpAlert, 'clock', C.timer.left) +
       '<p class="final">' + E(C.review.final) + '</p>' + truth(C.review.truth) +
       '<p class="err" role="alert">' + (err ? I.info + '<span>' + E(err) + '</span>' : '') + '</p>' +
@@ -1754,7 +1772,7 @@ function resRows(res, my, width) {
     if (i === won && won > 0 && won < res.rows.length && !tiedN) h += '<li class="cut" aria-hidden="true"><span>' + E(C.results.line(res.seats)) + '</span></li>';
     if (tiedN && i === won) h += '<li class="cut" aria-hidden="true"><span>' + E(C.results.line(res.seats)) + '</span></li><li class="zone">' + E(C.results.tieTitle) + ' · ' + E(C.count(res.tie.seats, 'seat', 'g').replace(/^/, 'على ')) + '</li>';
     const isMine = (my || []).includes(x.id);
-    h += '<li class="' + x.outcome + '" data-k="x' + x.id + '"><div class="rrow"><span class="rk num">' + x.rank + '</span><p class="rt">' + E(x.title) + '</p>' +
+    h += '<li class="' + x.outcome + '" data-k="x' + x.id + '"><div class="rrow"><span class="rk num">' + x.id + '</span><p class="rt">' + E(x.title) + '</p>' +
       '<span class="rv num" aria-label="' + E(C.results.votes(x.votes)) + '">' + x.votes + '</span>' +
       '<span class="strip" style="--sd:' + L.d + 'px;--r:' + L.r + '" aria-hidden="true">' + dotBlocks(x.votes, L.r) + '</span>' +
       '<p class="meta">' + (x.outcome === 'won' ? '<span class="tag">' + E(C.results.won) + '</span>' : x.outcome === 'tied' ? '<span class="tag">' + E(C.results.tied) + '</span>' : '') +
@@ -1780,7 +1798,7 @@ function vResults(vm) {
 }
 function tablesHTML(groups, light) {
   return '<div class="tables">' + [1, 2].map(s => '<section class="table on-paper"><h2>' + E(C.final.table(s)) + '</h2><ol>' +
-    groups[s].map(x => '<li>' + dot() + '<span>' + E(x.title) + (x.viaRunoff ? '<small>' + E(C.final.viaRunoff) + '</small>' : '') + '</span><span class="v num">' + E(C.results.votes(x.votes)) + '</span></li>').join('') +
+    groups[s].map(x => '<li>' + dot() + '<span><b class="pn num">' + x.id + '.</b> ' + E(x.title) + (x.viaRunoff ? '<small>' + E(C.final.viaRunoff) + '</small>' : '') + '</span><span class="v num">' + E(C.results.votes(x.votes)) + '</span></li>').join('') +
     '</ol></section>').join('') + '</div>';
 }
 function keepBox(url) {
@@ -1833,10 +1851,10 @@ function vS(vm) {
   const n = fixed.length + rows.length;
   const WD = isRes ? wallDot(Math.max(1, ...rows.map(x => x.votes))) : { d: 16, r: 1 };
   const won = rows.filter(x => x.outcome === 'won').length, tiedN = rows.filter(x => x.outcome === 'tied').length;
-  let wall = fixed.map(g => '<li class="w fixed" data-k="f' + g.id + '"><span class="rk">' + dot() + '</span><span class="t">' + E(g.title) + '</span><span class="s"></span><span class="v"></span></li>').join('');
+  let wall = fixed.map(g => '<li class="w fixed" data-k="f' + g.id + '"><span class="rk num">' + g.id + '</span><span class="t">' + E(g.title) + '</span><span class="s"></span><span class="v"></span></li>').join('');
   rows.forEach((x, i) => {
     if (isRes && won > 0 && i === won && won < rows.length) wall += '<li class="wcut" data-k="cut" aria-hidden="true">' + (tiedN ? '<span class="z">' + E(C.results.tieTitle) + '</span>' : '<span></span>') + '<span>' + E(C.results.line(r.seats)) + '</span></li>';
-    wall += '<li class="w ' + (x.outcome || '') + '" data-k="w' + x.id + '"><span class="rk num">' + (isRes ? x.rank : '') + '</span><span class="t">' + E(x.title) + '</span>' +
+    wall += '<li class="w ' + (x.outcome || '') + '" data-k="w' + x.id + '"><span class="rk num">' + x.id + '</span><span class="t">' + E(x.title) + '</span>' +
       '<span class="s" aria-hidden="true">' + (isRes ? dotBlocks(x.votes, WD.r) : '') + '</span>' +
       '<span class="v num">' + (isRes ? x.votes : '') + '</span></li>';
   });
@@ -1970,7 +1988,9 @@ function vA(vm) {
           '<button class="btn line" type="button" data-act="axr" data-id="' + a.id + '">' + E(C.admin.exportResults2) + '</button>' +
           '<button class="btn line" type="button" data-act="alink" data-ep="' + E(a.epoch) + '">' + E(C.admin.copyLink) + '</button></div></div>').join('') + '</div>') +
     '</section>';
-  return '<div class="adm">' + head + '<main class="adm-main">' + now + msg + body + last + hist + (RV.live ? arch : '') + '</main></div>';
+  const again = '<section class="panel arch" data-k="again"><h2>' + E(C.admin.resetTitle) + '</h2><p class="anote">' + E(C.admin.resetNote) + '</p>' +
+    '<button class="btn line" type="button" data-act="areset">' + E(C.admin.resetBtn) + '</button></section>';
+  return '<div class="adm">' + head + '<main class="adm-main">' + now + msg + body + last + hist + (RV.live ? arch : '') + again + '</main></div>';
 }
 
 /* ═════════ مطابقة العناصر بدل إعادة البناء (حتى تعمل الانتقالات) ═════════ */
@@ -2205,6 +2225,12 @@ RV.init({
     xv() { RV.admin.exportVotes().then(() => ui.set('admMsg', C.admin.exported)); },
     xr() { RV.admin.exportResults().then(() => ui.set('admMsg', C.admin.exported)); },
     alock() { RV.admin.logout(); },
+    areset() {
+      RV.ask(C.admin.resetAsk, C.admin.resetOk, C.admin.resetNo).then(y => {
+        if (!y) return;
+        Promise.resolve(RV.admin.reset()).then(ok => { ui.set('arch', null); ui.set('admMsg', ok ? C.admin.resetDone : C.admin.actFail); });
+      });
+    },
     // المؤقت: المنظّم يحدد طبيعة الجولة (المدة، وهل تُغلق وحدها)
     tsec(el) { Promise.resolve(RV.admin.timer({ sec: +el.dataset.v })).then(ok => afterAct(ok, () => true)); },
     tauto(el) { Promise.resolve(RV.admin.timer({ auto: el.dataset.v === '1' })).then(ok => afterAct(ok, () => true)); },
