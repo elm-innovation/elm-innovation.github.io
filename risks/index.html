@@ -519,17 +519,18 @@ html.is-screen:not(.awake) body{cursor:none}
 /* على الجوال: اختيار المؤقت قبل زر الفتح، حتى يُقرَّر قبل أن تبدأ الجولة */
 @media (max-width:959px){.now .tmr{order:2}.now .acts{order:3}}
 .tmr .tl{font-size:14px;font-weight:500;color:var(--ink-2)}
-.seg{display:flex;flex-wrap:wrap;gap:8px}
-.seg .btn{min-height:44px;padding:0 14px;font-size:15px;border:1px solid var(--line-2);background:var(--paper);color:var(--ink);font-weight:500}
-.seg .btn[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:var(--on)}
-.tmr .tnote{font-size:14px;color:var(--ink-2);line-height:1.6}
-.tman{display:grid;gap:8px}
-.tman .trow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.tman .tf{display:inline-flex;align-items:center;gap:8px;font-size:15px;color:var(--ink-2)}
-.tman input{width:72px;min-height:44px;padding:0 10px;font-size:17px;text-align:center;border:1.5px solid var(--ink-2);border-radius:10px;background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums}
-.tman input[aria-invalid=true]{border-color:var(--orange)}
-.tman .btn.line{min-height:44px;padding:0 16px;font-size:15px}
-.tman .terr{font-size:14px;color:var(--ink);font-weight:500}
+.stp{display:flex;align-items:center;gap:10px;max-width:420px}
+.stp .btn.line{width:52px;min-width:52px;min-height:52px;padding:0;font-size:24px;line-height:1}
+.tval{flex:1;min-width:0}
+.tval label{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border:1.5px solid var(--ink-2);border-radius:12px;background:var(--paper);cursor:text;padding:0 10px}
+.tval label:focus-within{outline:2px solid var(--navy);outline-offset:2px}
+.tval input{width:3ch;min-width:0;height:44px;border:0;background:none;font:inherit;font-size:20px;font-weight:700;text-align:center;color:var(--ink);font-variant-numeric:tabular-nums;padding:0}
+.tval input:placeholder-shown{width:100%;font-size:17px;font-weight:500}
+.tval input::placeholder{color:var(--ink-2);opacity:1}
+.tval input:focus{outline:none}
+.tval span{font-size:17px;font-weight:500;color:var(--ink)}
+.tchk{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink);min-height:44px;cursor:pointer}
+.tchk input{font-size:16px;width:22px;height:22px;accent-color:var(--navy);flex:none;margin:0}
 .aclock{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .aclock .lab{font-size:15px;color:var(--ink-2)}
 .aclock .cv{font-size:40px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
@@ -755,13 +756,14 @@ html.is-screen:not(.awake) body{cursor:none}
     timer: {
       label: 'المؤقت',
       none: 'بلا مؤقت',
-      dur: (s) => s < 60 ? s + ' ثانية' : s === 60 ? 'دقيقة' : s === 120 ? 'دقيقتان' : (s / 60) + ' دقائق',
-      whenUp: 'عند انتهاء الوقت',
-      alert: 'نبّهني فقط',
-      auto: 'أغلق الجولة',
-      noteAlert: 'يظهر العدّ على الشاشة والجوالات، وتغلق الجولة بنفسك.',
-      noteAuto: 'تُغلق الجولة وحدها بعد انتهاء الوقت بثماني ثوانٍ، حتى تصل الأصوات الأخيرة.',
-      start: 'شغّل مؤقتًا',
+      // عدّاد الدقائق (9 ديسمبر، راجعته ux-araby)
+      unit: (m) => m >= 3 && m <= 10 ? 'دقائق' : 'دقيقة',
+      field: 'مدة المؤقت بالدقائق',
+      inc: 'زد دقيقة',
+      dec: 'أنقص دقيقة',
+      autoLabel: 'إغلاق تلقائي عند انتهاء الوقت',
+      noteAlert: 'عند انتهاء الوقت، تغلق الجولة بنفسك.',
+      noteAuto: 'تُغلق الجولة تلقائيًا بعد انتهاء الوقت بثماني ثوانٍ.',
       add: 'أضف دقيقة',
       stop: 'أوقف المؤقت',
       left: 'الوقت المتبقي',
@@ -769,14 +771,7 @@ html.is-screen:not(.awake) body{cursor:none}
       adminUpAlert: 'انتهى الوقت. أغلق الجولة حين تكون جاهزًا.',
       pUpAuto: 'انتهى الوقت. أرسل اختيارك الآن قبل إغلاق الجولة.',
       pUpAlert: 'انتهى الوقت. أرسل اختيارك الآن.',
-      screenUp: 'انتهى الوقت',
-      // المدة اليدوية (9 ديسمبر، ux-araby): المنظّم يكتب ما يريد
-      custom: 'أو اكتب المدة',
-      min: 'دقائق',
-      sec: 'ثوانٍ',
-      set: 'اضبط المؤقت',
-      run: 'شغّل المؤقت',
-      bad: 'اكتب مدة بين 10 ثوانٍ و60 دقيقة.'
+      screenUp: 'انتهى الوقت'
     },
 
     /* ── رابط النتائج الدائم (7 ديسمبر، ux-araby) ── */
@@ -1920,29 +1915,25 @@ function vA(vm) {
       '<button class="btn text" type="button" data-act="alock">' + E(C.admin.lock) + '</button></div></header>';
   const msg = '<p class="msgline" role="status">' + E(ui.get('admMsg', '')) + '</p>';
   const exp = '<button class="btn line" type="button" data-act="xv">' + E(C.admin.exportVotes) + '</button><button class="btn line" type="button" data-act="xr">' + E(C.admin.exportResults2) + '</button>';
-  const DUR = [30, 60, 120, 180, 300];
+  // المؤقت (9 ديسمبر، اعتمده نادر): عدّاد دقائق واحد + خيار الإغلاق التلقائي. بلا أزرار جاهزة ولا ثوانٍ
   const tm = vm.round && vm.round.timer;
-  const segBtn = (act, val, on, label) => '<button class="btn" type="button" data-act="' + act + '" data-v="' + val + '" aria-pressed="' + on + '">' + E(label) + '</button>';
-  const modeSeg = (t) => '<p class="tl" id="tm-m">' + E(C.timer.whenUp) + '</p><div class="seg" role="group" aria-labelledby="tm-m">' +
-    segBtn('tauto', 0, !t.auto, C.timer.alert) + segBtn('tauto', 1, t.auto, C.timer.auto) + '</div>' +
-    '<p class="tnote">' + E(t.auto ? C.timer.noteAuto : C.timer.noteAlert) + '</p>';
-  // المدة اليدوية: دقائق وثوانٍ كما يريد المنظّم (10 ثوانٍ إلى 60 دقيقة)
-  const manual = (label) => { const bad = ui.get('tmrErr', false);
-    return '<form class="tman" data-form="tmr" data-k="tman" novalidate><p class="tl">' + E(C.timer.custom) + '</p><div class="trow">' +
-      '<label class="tf"><input id="tm-mm" name="mm" inputmode="numeric" autocomplete="off" dir="ltr" maxlength="2" aria-invalid="' + bad + '"' + (bad ? ' aria-describedby="tm-err"' : '') + '><span>' + E(C.timer.min) + '</span></label>' +
-      '<label class="tf"><input id="tm-ss" name="ss" inputmode="numeric" autocomplete="off" dir="ltr" maxlength="2" aria-invalid="' + bad + '"><span>' + E(C.timer.sec) + '</span></label>' +
-      '<button class="btn line" type="submit">' + E(label) + '</button></div>' + (bad ? '<p class="terr" id="tm-err" role="alert">' + E(C.timer.bad) + '</p>' : '') + '</form>'; };
-  const customChip = (t) => t.sec && !DUR.includes(t.sec) ? segBtn('tsec', t.sec, true, fmtLeft(t.sec * 1000)) : '';
+  const mins = (t) => Math.round((t.sec || 0) / 60);
+  const autoChk = (t) => '<label class="tchk"><input type="checkbox" data-act="tauto"' + (t.auto ? ' checked' : '') + '><span>' + E(C.timer.autoLabel) + '</span></label>';
+  const stepper = (t) => { const m = mins(t);
+    return '<p class="tl" id="tm-l">' + E(C.timer.label) + '</p><div class="stp" role="group" aria-labelledby="tm-l">' +
+      '<button class="btn line" type="button" data-act="tstep" data-v="1" aria-label="' + E(C.timer.inc) + '">+</button>' +
+      '<form class="tval" data-form="tmr" data-k="tv' + m + '" novalidate><label><input id="tm-mm" name="mm" inputmode="numeric" autocomplete="off" dir="ltr" maxlength="2" value="' + (m || '') + '" placeholder="' + E(C.timer.none) + '" aria-label="' + E(C.timer.field) + '">' +
+      (m ? '<span>' + E(C.timer.unit(m)) + '</span>' : '') + '</label></form>' +
+      '<button class="btn line" type="button" data-act="tstep" data-v="-1" aria-label="' + E(C.timer.dec) + '">−</button></div>'; };
   let tmr = '';
   if (tm && vm.state === 'ready') {
-    tmr = '<div class="tmr" data-k="tmr"><p class="tl" id="tm-l">' + E(C.timer.label) + '</p><div class="seg" role="group" aria-labelledby="tm-l">' +
-      segBtn('tsec', 0, !tm.sec, C.timer.none) + DUR.map(d => segBtn('tsec', d, tm.sec === d, C.timer.dur(d))).join('') + customChip(tm) + '</div>' +
-      manual(C.timer.set) + (tm.sec ? modeSeg(tm) : '') + '</div>';
+    tmr = '<div class="tmr" data-k="tmr">' + stepper(tm) + (tm.sec ? autoChk(tm) : '') + '</div>';
   } else if (tm && vm.state === 'open') {
     tmr = '<div class="tmr" data-k="tmr">' + (tm.endsAt
       ? clockHTML(tm, tm.auto ? C.timer.adminUpAuto : C.timer.adminUpAlert, 'aclock', C.timer.left) +
-        '<div class="row2"><button class="btn line" type="button" data-act="tadd">' + E(C.timer.add) + '</button><button class="btn line" type="button" data-act="tsec" data-v="0">' + E(C.timer.stop) + '</button></div>' + modeSeg(tm)
-      : '<p class="tl" id="tm-l">' + E(C.timer.start) + '</p><div class="seg" role="group" aria-labelledby="tm-l">' + DUR.map(d => segBtn('tsec', d, false, C.timer.dur(d))).join('') + '</div>' + manual(C.timer.run) + modeSeg(tm)) + '</div>';
+        '<div class="row2"><button class="btn line" type="button" data-act="tadd">' + E(C.timer.add) + '</button><button class="btn line" type="button" data-act="tstop">' + E(C.timer.stop) + '</button></div>' +
+        autoChk(tm) + '<p class="tnote">' + E(tm.auto ? C.timer.noteAuto : C.timer.noteAlert) + '</p>'
+      : stepper(tm) + autoChk(tm)) + '</div>';
   }
   let now = '';
   if (vm.state === 'ready') {
@@ -2157,6 +2148,7 @@ function afterAct(ok, done) {
   if (ok !== false) { ui.set('admMsg', ''); return; }
   Promise.resolve(RV.refresh && RV.refresh()).then(() => ui.set('admMsg', done(RV._.load()) ? '' : C.admin.actFail));
 }
+document.addEventListener('focusout', (e) => { if (e.target && e.target.id === 'tm-mm') { const f = e.target.form; if (f && f.requestSubmit) f.requestSubmit(); } });
 if (RV.ui.get('arch') === 'loading') RV.ui.all().arch = null; // تحميل انقطع بتحديث الصفحة
 RV.init({
   // ربط شريط «نموذج أولي» بحالة الاختيار والمراجعة في هذا الاتجاه (معاينة فقط)
@@ -2193,11 +2185,10 @@ RV.init({
       if (!r.ok) { ui.set('joinErr', r.err); input.focus(); input.select(); } else ui.set('joinErr', '');
     },
     'form:tmr'(f) {
-      const n = (k) => { const v = String(f.querySelector('[name=' + k + ']').value || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim(); return v === '' ? 0 : /^\d{1,2}$/.test(v) ? +v : NaN; };
-      const sec = n('mm') * 60 + n('ss');
-      if (!(sec >= 10 && sec <= 3600)) { ui.set('tmrErr', true); const i = document.getElementById('tm-mm'); if (i) i.focus(); return; }
-      ui.set('tmrErr', false); f.reset();
-      Promise.resolve(RV.admin.timer({ sec })).then(ok => afterAct(ok, () => true));
+      const i = f.querySelector('input'), v = String(i.value || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, '');
+      const m = Math.max(0, Math.min(60, +v || 0)), t = RV._.load().rounds.slice(-1)[0];
+      if (t && Math.round((t.timerSec || 0) / 60) === m && (t.timerSec || 0) % 60 === 0) { i.value = m || ''; return; }
+      Promise.resolve(RV.admin.timer({ sec: m * 60 })).then(ok => afterAct(ok, () => true));
     },
     'form:pin'(f) {
       const input = f.querySelector('#pin'); // ليس أول حقل: قبله حقل اسم المستخدم المخفي لمدير كلمات المرور
@@ -2260,8 +2251,13 @@ RV.init({
       });
     },
     // المؤقت: المنظّم يحدد طبيعة الجولة (المدة، وهل تُغلق وحدها)
-    tsec(el) { Promise.resolve(RV.admin.timer({ sec: +el.dataset.v })).then(ok => afterAct(ok, () => true)); },
-    tauto(el) { Promise.resolve(RV.admin.timer({ auto: el.dataset.v === '1' })).then(ok => afterAct(ok, () => true)); },
+    tstep(el) {
+      const t = RV._.load().rounds.slice(-1)[0]; if (!t) return;
+      const m = Math.max(0, Math.min(60, Math.round((t.timerSec || 0) / 60) + (+el.dataset.v)));
+      Promise.resolve(RV.admin.timer({ sec: m * 60 })).then(ok => afterAct(ok, () => true));
+    },
+    tstop() { Promise.resolve(RV.admin.timer({ sec: 0 })).then(ok => afterAct(ok, () => true)); },
+    tauto(el) { Promise.resolve(RV.admin.timer({ auto: !!el.checked })).then(ok => afterAct(ok, () => true)); },
     tadd() { Promise.resolve(RV.admin.timer({ add: 60 })).then(ok => afterAct(ok, () => true)); },
     keep() { const u = RV.admin.resultsUrl(); if (u) keepLink(u, 'keep'); },
     alink(el) {
