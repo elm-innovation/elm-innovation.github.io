@@ -523,6 +523,13 @@ html.is-screen:not(.awake) body{cursor:none}
 .seg .btn{min-height:44px;padding:0 14px;font-size:15px;border:1px solid var(--line-2);background:var(--paper);color:var(--ink);font-weight:500}
 .seg .btn[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:var(--on)}
 .tmr .tnote{font-size:14px;color:var(--ink-2);line-height:1.6}
+.tman{display:grid;gap:8px}
+.tman .trow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tman .tf{display:inline-flex;align-items:center;gap:8px;font-size:15px;color:var(--ink-2)}
+.tman input{width:72px;min-height:44px;padding:0 10px;font-size:17px;text-align:center;border:1.5px solid var(--ink-2);border-radius:10px;background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums}
+.tman input[aria-invalid=true]{border-color:var(--orange)}
+.tman .btn.line{min-height:44px;padding:0 16px;font-size:15px}
+.tman .terr{font-size:14px;color:var(--ink);font-weight:500}
 .aclock{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .aclock .lab{font-size:15px;color:var(--ink-2)}
 .aclock .cv{font-size:40px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
@@ -762,7 +769,14 @@ html.is-screen:not(.awake) body{cursor:none}
       adminUpAlert: 'انتهى الوقت. أغلق الجولة حين تكون جاهزًا.',
       pUpAuto: 'انتهى الوقت. أرسل اختيارك الآن قبل إغلاق الجولة.',
       pUpAlert: 'انتهى الوقت. أرسل اختيارك الآن.',
-      screenUp: 'انتهى الوقت'
+      screenUp: 'انتهى الوقت',
+      // المدة اليدوية (9 ديسمبر، ux-araby): المنظّم يكتب ما يريد
+      custom: 'أو اكتب المدة',
+      min: 'دقائق',
+      sec: 'ثوانٍ',
+      set: 'اضبط المؤقت',
+      run: 'شغّل المؤقت',
+      bad: 'اكتب مدة بين 10 ثوانٍ و60 دقيقة.'
     },
 
     /* ── رابط النتائج الدائم (7 ديسمبر، ux-araby) ── */
@@ -1912,16 +1926,23 @@ function vA(vm) {
   const modeSeg = (t) => '<p class="tl" id="tm-m">' + E(C.timer.whenUp) + '</p><div class="seg" role="group" aria-labelledby="tm-m">' +
     segBtn('tauto', 0, !t.auto, C.timer.alert) + segBtn('tauto', 1, t.auto, C.timer.auto) + '</div>' +
     '<p class="tnote">' + E(t.auto ? C.timer.noteAuto : C.timer.noteAlert) + '</p>';
+  // المدة اليدوية: دقائق وثوانٍ كما يريد المنظّم (10 ثوانٍ إلى 60 دقيقة)
+  const manual = (label) => { const bad = ui.get('tmrErr', false);
+    return '<form class="tman" data-form="tmr" data-k="tman" novalidate><p class="tl">' + E(C.timer.custom) + '</p><div class="trow">' +
+      '<label class="tf"><input id="tm-mm" name="mm" inputmode="numeric" autocomplete="off" dir="ltr" maxlength="2" aria-invalid="' + bad + '"' + (bad ? ' aria-describedby="tm-err"' : '') + '><span>' + E(C.timer.min) + '</span></label>' +
+      '<label class="tf"><input id="tm-ss" name="ss" inputmode="numeric" autocomplete="off" dir="ltr" maxlength="2" aria-invalid="' + bad + '"><span>' + E(C.timer.sec) + '</span></label>' +
+      '<button class="btn line" type="submit">' + E(label) + '</button></div>' + (bad ? '<p class="terr" id="tm-err" role="alert">' + E(C.timer.bad) + '</p>' : '') + '</form>'; };
+  const customChip = (t) => t.sec && !DUR.includes(t.sec) ? segBtn('tsec', t.sec, true, fmtLeft(t.sec * 1000)) : '';
   let tmr = '';
   if (tm && vm.state === 'ready') {
     tmr = '<div class="tmr" data-k="tmr"><p class="tl" id="tm-l">' + E(C.timer.label) + '</p><div class="seg" role="group" aria-labelledby="tm-l">' +
-      segBtn('tsec', 0, !tm.sec, C.timer.none) + DUR.map(d => segBtn('tsec', d, tm.sec === d, C.timer.dur(d))).join('') + '</div>' +
-      (tm.sec ? modeSeg(tm) : '') + '</div>';
+      segBtn('tsec', 0, !tm.sec, C.timer.none) + DUR.map(d => segBtn('tsec', d, tm.sec === d, C.timer.dur(d))).join('') + customChip(tm) + '</div>' +
+      manual(C.timer.set) + (tm.sec ? modeSeg(tm) : '') + '</div>';
   } else if (tm && vm.state === 'open') {
     tmr = '<div class="tmr" data-k="tmr">' + (tm.endsAt
       ? clockHTML(tm, tm.auto ? C.timer.adminUpAuto : C.timer.adminUpAlert, 'aclock', C.timer.left) +
         '<div class="row2"><button class="btn line" type="button" data-act="tadd">' + E(C.timer.add) + '</button><button class="btn line" type="button" data-act="tsec" data-v="0">' + E(C.timer.stop) + '</button></div>' + modeSeg(tm)
-      : '<p class="tl" id="tm-l">' + E(C.timer.start) + '</p><div class="seg" role="group" aria-labelledby="tm-l">' + DUR.map(d => segBtn('tsec', d, false, C.timer.dur(d))).join('') + '</div>' + modeSeg(tm)) + '</div>';
+      : '<p class="tl" id="tm-l">' + E(C.timer.start) + '</p><div class="seg" role="group" aria-labelledby="tm-l">' + DUR.map(d => segBtn('tsec', d, false, C.timer.dur(d))).join('') + '</div>' + manual(C.timer.run) + modeSeg(tm)) + '</div>';
   }
   let now = '';
   if (vm.state === 'ready') {
@@ -2170,6 +2191,13 @@ RV.init({
     'form:join'(f) {
       const input = f.querySelector('input'), r = RV.join(input.value);
       if (!r.ok) { ui.set('joinErr', r.err); input.focus(); input.select(); } else ui.set('joinErr', '');
+    },
+    'form:tmr'(f) {
+      const n = (k) => { const v = String(f.querySelector('[name=' + k + ']').value || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim(); return v === '' ? 0 : /^\d{1,2}$/.test(v) ? +v : NaN; };
+      const sec = n('mm') * 60 + n('ss');
+      if (!(sec >= 10 && sec <= 3600)) { ui.set('tmrErr', true); const i = document.getElementById('tm-mm'); if (i) i.focus(); return; }
+      ui.set('tmrErr', false); f.reset();
+      Promise.resolve(RV.admin.timer({ sec })).then(ok => afterAct(ok, () => true));
     },
     'form:pin'(f) {
       const input = f.querySelector('#pin'); // ليس أول حقل: قبله حقل اسم المستخدم المخفي لمدير كلمات المرور
