@@ -1990,7 +1990,7 @@ function vA(vm) {
     '</section>';
   const again = '<section class="panel arch" data-k="again"><h2>' + E(C.admin.resetTitle) + '</h2><p class="anote">' + E(C.admin.resetNote) + '</p>' +
     '<button class="btn line" type="button" data-act="areset">' + E(C.admin.resetBtn) + '</button></section>';
-  return '<div class="adm">' + head + '<main class="adm-main">' + now + msg + body + last + hist + (RV.live ? arch : '') + again + '</main></div>';
+  return '<div class="adm">' + head + '<main class="adm-main">' + again + now + msg + body + last + hist + (RV.live ? arch : '') + '</main></div>'; // 9 ديسمبر: «البدء من جديد» أعلى اللوحة بطلب نادر
 }
 
 /* ═════════ مطابقة العناصر بدل إعادة البناء (حتى تعمل الانتقالات) ═════════ */
